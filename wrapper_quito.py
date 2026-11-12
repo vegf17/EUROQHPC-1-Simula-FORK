@@ -21,13 +21,13 @@ def translate_ps(ps_path, num_qubits, meas_qubits):
     with open(ps_path, "r") as f:
         ps_file = json.load(f)  
 
-    if len(ps_file.keys())==2**num_qubits:
+    if len(ps_file["Prob"].keys())==2**num_qubits:
         ps_cat="[program_specification_category]\nps_category=full"
     else:
         ps_cat="[program_specification_category]\nps_category=partial"
 
     ps_str = "[program_specification]\n"
-    for in_st, prob_dist in ps_file.items():
+    for in_st, prob_dist in ps_file["Prob"].items():
         meas_prob = {}
         for val, prob in prob_dist.items():
             val_str=""
