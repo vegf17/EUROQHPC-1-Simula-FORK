@@ -25,9 +25,9 @@ elif sys.platform.startswith('darwin'):
 DATA_FOLDER = "./tools/qusbt/data"
 RESULT_FOLDER = "./data/results/qusbt"
 
-class Search:
+class Search: 
     @staticmethod
-    def search(config_dic):
+    def search(config_dic, backend, env):
         wb = Workbook()
         solution_sheet = wb.active
         solution_sheet.title = 'Best Solution'
@@ -35,7 +35,7 @@ class Search:
         solution_sheet['A4'] = 'Simulation Time'
         solution_sheet['B4'].value = 0
 
-        problem = TestingProblem(config_dic, solution_sheet, log_sheet)
+        problem = TestingProblem(config_dic, solution_sheet, log_sheet, backend, env)
         np.set_printoptions(linewidth=500)
 
         if 'mutation_probability' in config_dic.keys():

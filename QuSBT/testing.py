@@ -7,7 +7,9 @@ from qiskit import (
     #execute,
     #Aer,
 )
+from qiskit.transpiler import generate_preset_pass_manager
 from qiskit_aer import AerSimulator
+from qiskit_ibm_runtime import SamplerV2
 
 import collections
 
@@ -40,7 +42,7 @@ def wrong_output(i, right_output):
         return True  # existing wrong output
     return False
 
-def execute_quantum_program(inputID, outputID, num_qubit, i, module_name, times): #module_name is the name of the quantum program file
+def execute_quantum_program(backend, env, inputID, outputID, num_qubit, i, module_name, times): #module_name is the name of the quantum program file
     # print("-------------------------------------------------")
     # print(f"inputID = {inputID}")
     # print(f"outputID = {outputID}")
@@ -63,10 +65,17 @@ def execute_quantum_program(inputID, outputID, num_qubit, i, module_name, times)
     # run_method(qc)
     
     # result = execute(qc, Aer.get_backend('qasm_simulator'), shots=times).result().get_counts(qc)
-    simulator = AerSimulator()
-    compiled_circuit = transpile(qc,simulator,optimization_level=0)
-    job = simulator.run(compiled_circuit,shots=times)
-    result = job.result().get_counts()
+    if env=="Sim":
+        compiled_circuit = transpile(qc,backend,optimization_level=0)
+        job = backend.run(compiled_circuit,shots=times)
+        result = job.result().get_counts()
+    else:
+        pm = generate_preset_pass_manager(backend=backend, optimization_level=0)
+        isa = pm.run(qc)
+        sampler = SamplerV2(mode=backend)
+        job = sampler.run([isa])
+        res = job.result()[0].data
+        result = list(res.values())[0].get_counts() #bcs only one qc is executed        
     return result
 
 def check_WOO(i, o, valid_inputs, valid_outputs):
@@ -84,7 +93,7 @@ def process_bar(percent, start_str='', end_str='', total_length=0):
     bar = '\r' + start_str + bar.ljust(total_length) + ' {:0>4.1f}%|'.format(percent*100) + end_str
     print(bar, end='', flush=True)
 
-def calculate_fail_number_GA(input, config_dic, solution_sheet, log_sheet):
+def calculate_fail_number_GA(backend, env, input, config_dic, solution_sheet, log_sheet):
     count_fail = 0  # the number that fails the test
     pvalue = []
     global f
@@ -116,7 +125,7 @@ def calculate_fail_number_GA(input, config_dic, solution_sheet, log_sheet):
 
         ##
         start = time.time()
-        temp = execute_quantum_program(config_dic['inputID'], config_dic['outputID'], config_dic['num_qubit'], i, config_dic['module_name'], count_times*100)
+        temp = execute_quantum_program(backend, env, config_dic['inputID'], config_dic['outputID'], config_dic['num_qubit'], i, config_dic['module_name'], count_times*100)
         end = time.time()
 
         exe_time = solution_sheet['B4'].value + end - start

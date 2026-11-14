@@ -120,8 +120,8 @@ def build_qusbt_config(input_circuit_path,
     return ini_file
 
 
-def exec_qusbt(input_circuit_path, ps_path):
+def exec_qusbt(input_circuit_path, ps_path, backend, env):
     ini_file = build_qusbt_config(input_circuit_path, ps_path)
-    qusbt_run(ini_file=ini_file)
+    qusbt_run(ini_file=ini_file, backend=backend, env=env)
 
 

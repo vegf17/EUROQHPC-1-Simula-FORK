@@ -8,7 +8,7 @@ import math
 
 
 class TestingProblem(IntegerProblem):
-    def __init__(self, config_dic, solution_sheet, log_sheet):
+    def __init__(self, config_dic, solution_sheet, log_sheet, backend, env):
         super(IntegerProblem).__init__()
 
         n = len(config_dic['inputID'])
@@ -29,6 +29,8 @@ class TestingProblem(IntegerProblem):
         self.config_dic = config_dic
         self.solution_sheet = solution_sheet
         self.log_sheet = log_sheet
+        self.backend = backend
+        self.env = env
 
     def number_of_variables(self) -> int:
         return self.number_of_vars
@@ -41,7 +43,7 @@ class TestingProblem(IntegerProblem):
 
     def evaluate(self, solution: IntegerSolution) -> IntegerSolution:
         variables = np.array(solution.variables)
-        p = calculate_fail_number_GA(variables, self.config_dic, self.solution_sheet, self.log_sheet)
+        p = calculate_fail_number_GA(self.backend, self.env, variables, self.config_dic, self.solution_sheet, self.log_sheet)
         # the value is negated because we want to maximize "p" using a minimization problem
         solution.objectives[0] = -p
         return solution
