@@ -30,14 +30,16 @@ def translate_ps(ps_path, num_qubits, meas_qubits):
     for in_st, prob_dist in ps_file["Prob"].items():
         meas_prob = {}
         for val, prob in prob_dist.items():
-            val_str=""
-            for i in meas_qubits:
-                val_str+=str(val[i-(num_qubits-1)])
-                meas_prob[val_str] = meas_prob.get(val_str,0) + prob
+            ps_str += f"{in_st},{val}={prob}\n"
+            # val_str = "".join(val[num_qubits -1 -i] for i in meas_qubits)
+            # val_str=""
+            # for i in meas_qubits:
+            #     val_str+=str(val[i-(num_qubits-1)])
+            #     meas_prob[val_str] = meas_prob.get(val_str,0) + prob
 
-        for val, prob in meas_prob.items():
-            if (len(str(val)))==len(meas_qubits):
-                ps_str += f"{in_st},{val}={prob}\n"
+        # for val, prob in meas_prob.items():
+        #     if (len(str(val)))==len(meas_qubits):
+        #         ps_str += f"{in_st},{val}={prob}\n"
 
     return ps_cat, ps_str
 
@@ -49,7 +51,7 @@ def program_part(input_circuit_path, num_qubits, meas_qubits):
 
     return res
 
-def quito_config_part():
+def quito_config_part(num_qubits):
     with open(CONFIG_QUITO, "r") as f:
         quito_config = json.load(f)
 
@@ -57,7 +59,10 @@ def quito_config_part():
     cov_crit = config["coverage_criterion"]
     k = config["K"]
     m = config["M"]
-    budget = config["BUDGET"]
+    if config["BUDGET"] >= 2**num_qubits:
+        budget = config["BUDGET"]
+    else:
+        budget = 10*(2**num_qubits)
     conf_lvl = config["confidence_level"]
     stat_test = config["statistical_test"]
     
@@ -105,7 +110,7 @@ def build_quito_config(input_circuit_path = "./data/qc/ent.qasm",
         ps_cat, ps_str = translate_ps(ps_path, num_qubits, meas_qubits)
 
     #quito_configuration
-    p3 = quito_config_part() 
+    p3 = quito_config_part(num_qubits) 
 
     res = p1+"\n\n"+ps_cat+"\n\n"+ps_str+"\n\n"+p3
     # print(res)

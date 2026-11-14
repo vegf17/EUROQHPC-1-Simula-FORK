@@ -47,8 +47,6 @@ import logging
 from rpy2.rinterface_lib.callbacks import logger as rpy2_logger
 rpy2_logger.setLevel(logging.ERROR)   # will display errors, but not warnings
 
-
-
 def check_unique(l):
     return len(l) == len(set(l))
 
@@ -139,7 +137,10 @@ def execute_quantum_program(root, inputID, outputID, num_qubit, i, module_name):
         if i[len(inputID) - 1 - j] == '1':
             # print(int(inputID[j]))
             qc_init.x(int(inputID[j]))
+    # print(f"num_qubits_qc_init: {qc_init.num_qubits}")
+    # print(f"num_qubits_qc_qasm: {qc_qasm.num_qubits}")
     qc = qc_init.compose(qc_qasm)
+    # print(qc)
     #module = importlib.import_module(module_name)
     #run_method = getattr(module,"run")
     #run_method(qc)
@@ -150,6 +151,7 @@ def execute_quantum_program(root, inputID, outputID, num_qubit, i, module_name):
     compiled_circuit = transpile(qc, simulator, optimization_level=0)
     job = simulator.run(compiled_circuit, shots=1)
     result = job.result().get_counts()
+    # print(f"{i} -> {result}")
     return result
 
 def check_same(l,value):
@@ -295,6 +297,7 @@ def input_coverage(root, inputID, valid_input, valid_output, num_qubit, outputID
     result_file.close()
     ass_file.close()
 
+    print(f"Number of circuits executed (Full input coverage): {count_cases}")
 
 def input_coverage_partial(root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
     global T2
@@ -381,6 +384,8 @@ def input_coverage_partial(root, inputID, valid_input, valid_output, num_qubit, 
     result_file.close()
     ass_file.close()
 
+    print(f"Number of circuits executed (Partial input coverage): {count_cases}")
+
 
 def input_coverage_no(root, inputID, outputID, num_qubit, module_name, program_folder):
     global T2
@@ -419,6 +424,8 @@ def input_coverage_no(root, inputID, outputID, num_qubit, module_name, program_f
     result_file.write('The execution time of the quantum program is ' + "{:.2f}".format(T2) + "s.")
     input_file.close()
     result_file.close()
+
+    print(f"Number of circuits executed (Input coverage, no PS): {count_cases}")
 
 
 
@@ -518,6 +525,8 @@ def output_coverage(root, inputID, valid_input, valid_output, num_qubit, outputI
     input_file.close()
     result_file.close()
     ass_file.close()
+
+    print(f"Number of circuits executed (Full output coverage): {count_cases}")
 
 def output_coverage_partial(root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
     global T2
@@ -619,6 +628,8 @@ def output_coverage_partial(root, inputID, valid_input, valid_output, num_qubit,
     result_file.close()
     ass_file.close()
 
+    print(f"Number of circuits executed (Partial output coverage): {count_cases}")
+
 def output_coverage_no(root, inputID, outputID, num_qubit, module_name, program_folder):
     global T2
     # resultFolder = program_folder + ROOT+"result"+ROOT
@@ -672,6 +683,8 @@ def output_coverage_no(root, inputID, outputID, num_qubit, module_name, program_
     result_file.write('The total number of test cases is ' + str(count_cases) + '.')
     result_file.write('\n')
     result_file.write('The execution time of the quantum program is ' + "{:.2f}".format(T2) + "s.")
+
+    print(f"Number of circuits executed (Output coverage, no PS): {count_cases}")
 
 
 def input_output_coverage(root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
@@ -773,6 +786,8 @@ def input_output_coverage(root, inputID, valid_input, valid_output, num_qubit, o
     result_file.close()
     ass_file.close()
 
+    print(f"Number of circuits executed (Full input-output coverage): {count_cases}")
+
 def input_output_coverage_partial(root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
     global T2
     # resultFolder = program_folder + ROOT+"result"+ROOT
@@ -864,6 +879,8 @@ def input_output_coverage_partial(root, inputID, valid_input, valid_output, num_
     result_file.close()
     ass_file.close()
 
+    print(f"Number of circuits executed (Partial input-output coverage): {count_cases}")
+
 def input_output_coverage_no(root, inputID, outputID, num_qubit, module_name, program_folder):
     global T2
     # resultFolder = program_folder + ROOT+"result"+ROOT
@@ -912,6 +929,8 @@ def input_output_coverage_no(root, inputID, outputID, num_qubit, module_name, pr
     result_file.write('The total number of test cases is ' + str(count_cases) + '.')
     result_file.write('\n')
     result_file.write('The execution time of the quantum program is ' + "{:.2f}".format(T2) + "s.")
+
+    print(f"Number of circuits executed (Input-output coverage, no PS): {count_cases}")
 
 def check_configuration_file(config):
     if config.has_section('program') == False:
