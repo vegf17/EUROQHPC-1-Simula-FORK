@@ -19,7 +19,7 @@ from qiskit import (
 )
 from qiskit_aer import AerSimulator
 from qiskit.visualization import circuit_drawer
-from qiskit import QuantumCircuit, assemble
+#from qiskit import QuantumCircuit, assemble
 import importlib
 from rpy2 import robjects as robjects
 
