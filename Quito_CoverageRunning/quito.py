@@ -24,15 +24,14 @@ START = 0
 EPSILON = 1e-9 #value used when checking the sum of the probabilities in the program specification file
 
 from qiskit import (
-    #IBMQ,
     QuantumCircuit,
     QuantumRegister,
     ClassicalRegister,
     transpile
-    #execute, 
-    #Aer,
 )
+from qiskit.transpiler import generate_preset_pass_manager
 from qiskit_aer import AerSimulator
+from qiskit_ibm_runtime import SamplerV2
 from rpy2 import robjects as robjects
 import numpy as np
 import os
@@ -127,7 +126,7 @@ def get_all(bit):
         all.append(i_bin)
     return all
 
-def execute_quantum_program(root, inputID, outputID, num_qubit, i, module_name):
+def execute_quantum_program(backend, env, root, inputID, outputID, num_qubit, i, module_name):
     q = QuantumRegister(num_qubit)
     c = ClassicalRegister(len(outputID))
     qc_init = QuantumCircuit(q, c)
@@ -147,10 +146,17 @@ def execute_quantum_program(root, inputID, outputID, num_qubit, i, module_name):
 
     #./tools/quito/sample/configuration.ini
     # result = execute(qc, Aer.get_backend('qasm_simulator'), shots=1).result().get_counts(qc)
-    simulator = AerSimulator()
-    compiled_circuit = transpile(qc, simulator, optimization_level=0)
-    job = simulator.run(compiled_circuit, shots=1)
-    result = job.result().get_counts()
+    if env=="Sim":
+        compiled_circuit = transpile(qc, backend, optimization_level=0)
+        job = backend.run(compiled_circuit, shots=1)
+        result = job.result().get_counts()
+    else:
+        pm = generate_preset_pass_manager(backend=backend, optimization_level=0)
+        isa = pm.run(qc)
+        sampler = SamplerV2(mode=backend)
+        job = sampler.run([isa])
+        res = job.result()[0].data
+        result = list(res.values())[0].get_counts() #bcs only one qc is executed
     # print(f"{i} -> {result}")
     return result
 
@@ -216,7 +222,7 @@ def process_bar(percent, start_str='', end_str='', total_length=0):
     bar = '\r' + start_str + bar.ljust(total_length) + ' {:0>4.1f}%|'.format(percent*100) + end_str
     print(bar, end='', flush=True)
 
-def input_coverage(root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
+def input_coverage(backend, env, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
     global T2
     #resultFolder = "./result/"
     #resultFolder = program_folder+ROOT+"result"+ROOT
@@ -243,7 +249,7 @@ def input_coverage(root, inputID, valid_input, valid_output, num_qubit, outputID
             for i in unique_inputs: #i为input
                 count_cases += 1
                 start = time.time()
-                result = execute_quantum_program(root, inputID, outputID, num_qubit, i, module_name)
+                result = execute_quantum_program(backend, env, root, inputID, outputID, num_qubit, i, module_name)
                 end = time.time()
                 T2 += end-start
                 input_file.write(str(i)+' ')
@@ -299,7 +305,7 @@ def input_coverage(root, inputID, valid_input, valid_output, num_qubit, outputID
 
     print(f"Number of circuits executed (Full input coverage): {count_cases}")
 
-def input_coverage_partial(root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
+def input_coverage_partial(backend, env, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
     global T2
     # resultFolder = program_folder + ROOT+"result"+ROOT
     resultFolder = "./data/results/quito/"+module_name+"/"
@@ -329,7 +335,7 @@ def input_coverage_partial(root, inputID, valid_input, valid_output, num_qubit, 
             for i in all_inputs: #i为input
                 count_cases += 1
                 start = time.time()
-                result = execute_quantum_program(root, inputID, outputID, num_qubit, i, module_name)
+                result = execute_quantum_program(backend, env, root, inputID, outputID, num_qubit, i, module_name)
                 end = time.time()
                 T2 += end - start
                 input_file.write(str(i) + ' ')
@@ -387,7 +393,7 @@ def input_coverage_partial(root, inputID, valid_input, valid_output, num_qubit, 
     print(f"Number of circuits executed (Partial input coverage): {count_cases}")
 
 
-def input_coverage_no(root, inputID, outputID, num_qubit, module_name, program_folder):
+def input_coverage_no(backend, env, root, inputID, outputID, num_qubit, module_name, program_folder):
     global T2
     # resultFolder = program_folder + ROOT+"result"+ROOT
     resultFolder = "./data/results/quito/"+module_name+"/"
@@ -409,7 +415,7 @@ def input_coverage_no(root, inputID, outputID, num_qubit, module_name, program_f
             for i in all_inputs: #i为input
                 count_cases += 1
                 start = time.time()
-                result = execute_quantum_program(root, inputID, outputID, num_qubit, i, module_name)
+                result = execute_quantum_program(backend, env, root, inputID, outputID, num_qubit, i, module_name)
                 end = time.time()
                 T2 += end - start
                 input_file.write(str(i) + ' ')
@@ -429,7 +435,7 @@ def input_coverage_no(root, inputID, outputID, num_qubit, module_name, program_f
 
 
 
-def output_coverage(root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
+def output_coverage(backend, env, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
     global T2
     # resultFolder = program_folder + ROOT+"result"+ROOT
     resultFolder = "./data/results/quito/"+module_name+"/"
@@ -461,7 +467,7 @@ def output_coverage(root, inputID, valid_input, valid_output, num_qubit, outputI
                 for i in unique_inputs:
                     count_cases += 1
                     start = time.time()
-                    result = execute_quantum_program(root, inputID, outputID, num_qubit, i, module_name)
+                    result = execute_quantum_program(backend, env, root, inputID, outputID, num_qubit, i, module_name)
                     end = time.time()
                     T2 += end - start
                     input_file.write(str(i) + ' ')
@@ -528,7 +534,7 @@ def output_coverage(root, inputID, valid_input, valid_output, num_qubit, outputI
 
     print(f"Number of circuits executed (Full output coverage): {count_cases}")
 
-def output_coverage_partial(root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
+def output_coverage_partial(backend, env, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
     global T2
     # resultFolder = program_folder + ROOT+"result"+ROOT
     resultFolder = "./data/results/quito/"+module_name+"/"
@@ -563,7 +569,7 @@ def output_coverage_partial(root, inputID, valid_input, valid_output, num_qubit,
                 for i in all_inputs:
                     count_cases += 1
                     start = time.time()
-                    result = execute_quantum_program(root, inputID, outputID, num_qubit, i, module_name)
+                    result = execute_quantum_program(backend, env, root, inputID, outputID, num_qubit, i, module_name)
                     end = time.time()
                     T2 += end - start
                     input_file.write(str(i) + ' ')
@@ -630,7 +636,7 @@ def output_coverage_partial(root, inputID, valid_input, valid_output, num_qubit,
 
     print(f"Number of circuits executed (Partial output coverage): {count_cases}")
 
-def output_coverage_no(root, inputID, outputID, num_qubit, module_name, program_folder):
+def output_coverage_no(backend, env, root, inputID, outputID, num_qubit, module_name, program_folder):
     global T2
     # resultFolder = program_folder + ROOT+"result"+ROOT
     resultFolder = "./data/results/quito/"+module_name+"/"
@@ -657,7 +663,7 @@ def output_coverage_no(root, inputID, outputID, num_qubit, module_name, program_
                 for i in all_inputs:
                     count_cases += 1
                     start = time.time()
-                    result = execute_quantum_program(root, inputID, outputID, num_qubit, i, module_name)
+                    result = execute_quantum_program(backend, env, root, inputID, outputID, num_qubit, i, module_name)
                     end = time.time()
                     T2 += end - start
                     input_file.write(str(i) + ' ')
@@ -687,7 +693,7 @@ def output_coverage_no(root, inputID, outputID, num_qubit, module_name, program_
     print(f"Number of circuits executed (Output coverage, no PS): {count_cases}")
 
 
-def input_output_coverage(root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
+def input_output_coverage(backend, env, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
     global T2
     # resultFolder = program_folder + ROOT+"result"+ROOT
     resultFolder = "./data/results/quito/"+module_name+"/"
@@ -719,7 +725,7 @@ def input_output_coverage(root, inputID, valid_input, valid_output, num_qubit, o
                 while True:
                     count_cases += 1
                     start = time.time()
-                    result = execute_quantum_program(root, inputID, outputID, num_qubit, i, module_name)
+                    result = execute_quantum_program(backend, env, root, inputID, outputID, num_qubit, i, module_name)
                     end = time.time()
                     T2 += end - start
                     input_file.write(str(i) + ' ')
@@ -788,7 +794,7 @@ def input_output_coverage(root, inputID, valid_input, valid_output, num_qubit, o
 
     print(f"Number of circuits executed (Full input-output coverage): {count_cases}")
 
-def input_output_coverage_partial(root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
+def input_output_coverage_partial(backend, env, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
     global T2
     # resultFolder = program_folder + ROOT+"result"+ROOT
     resultFolder = "./data/results/quito/"+module_name+"/"
@@ -822,7 +828,7 @@ def input_output_coverage_partial(root, inputID, valid_input, valid_output, num_
                 while True:
                     count_cases += 1
                     start = time.time()
-                    result = execute_quantum_program(root, inputID, outputID, num_qubit, i, module_name)
+                    result = execute_quantum_program(backend, env, root, inputID, outputID, num_qubit, i, module_name)
                     end = time.time()
                     T2 += end-start
                     input_file.write(str(i) + ' ')
@@ -881,7 +887,7 @@ def input_output_coverage_partial(root, inputID, valid_input, valid_output, num_
 
     print(f"Number of circuits executed (Partial input-output coverage): {count_cases}")
 
-def input_output_coverage_no(root, inputID, outputID, num_qubit, module_name, program_folder):
+def input_output_coverage_no(backend, env, root, inputID, outputID, num_qubit, module_name, program_folder):
     global T2
     # resultFolder = program_folder + ROOT+"result"+ROOT
     resultFolder = "./data/results/quito/"+module_name+"/"
@@ -908,7 +914,7 @@ def input_output_coverage_no(root, inputID, outputID, num_qubit, module_name, pr
                 while True:
                     count_cases += 1
                     start = time.time()
-                    result = execute_quantum_program(root, inputID, outputID, num_qubit, i, module_name)
+                    result = execute_quantum_program(backend, env, root, inputID, outputID, num_qubit, i, module_name)
                     end = time.time()
                     T2 += end-start
                     input_file.write(str(i) + ' ')
@@ -1001,7 +1007,7 @@ def check_bin(bin_str, n):
             end_running()
 
 
-def quito_run(root_con=None):
+def quito_run(root_con=None, backend=None, env=None):
     global START
     if root_con is None:
         print("please enter the root of your configuration file.(.ini file)")
@@ -1073,7 +1079,7 @@ def quito_run(root_con=None):
 
     if ps_category == 'no':
         if coverage_criterion == 'IC':
-            input_coverage_no(root, inputID, outputID, num_qubit, module_name, program_folder)
+            input_coverage_no(backend, env, root, inputID, outputID, num_qubit, module_name, program_folder)
         else:
             BUDGET = pow(2, len(inputID)) * 10  # default
             if config.get('quito_configuration', 'BUDGET') != None:
@@ -1084,9 +1090,9 @@ def quito_run(root_con=None):
                 print("Error: Budget is smaller than the number of inputs.")
                 end_running()
             if coverage_criterion == 'OC':
-                output_coverage_no(root, inputID, outputID, num_qubit, module_name, program_folder)
+                output_coverage_no(backend, env, root, inputID, outputID, num_qubit, module_name, program_folder)
             elif coverage_criterion == 'IOC':
-                input_output_coverage_no(root, inputID, outputID, num_qubit, module_name, program_folder)
+                input_output_coverage_no(backend, env, root, inputID, outputID, num_qubit, module_name, program_folder)
 
 
     else:
@@ -1141,19 +1147,19 @@ def quito_run(root_con=None):
 
         if ps_category == 'full':
             if coverage_criterion == 'IC':
-                input_coverage(root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder)
+                input_coverage(backend, env, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder)
             elif coverage_criterion == 'OC':
-                output_coverage(root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder)
+                output_coverage(backend, env, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder)
             elif coverage_criterion == 'IOC':
-                input_output_coverage(root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder)
+                input_output_coverage(backend, env, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder)
 
         if ps_category == 'partial':
             if coverage_criterion == 'IC':
-                input_coverage_partial(root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder)
+                input_coverage_partial(backend, env, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder)
             elif coverage_criterion == 'OC':
-                output_coverage_partial(root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder)
+                output_coverage_partial(backend, env, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder)
             elif coverage_criterion == 'IOC':
-                input_output_coverage_partial(root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder)
+                input_output_coverage_partial(backend, env, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder)
 
     print('\tThe execution time of the quantum program is ' + "{:.2f}".format(T2) + "s.")
 

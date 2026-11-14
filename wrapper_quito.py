@@ -121,10 +121,12 @@ def build_quito_config(input_circuit_path = "./data/qc/ent.qasm",
 
 def exec_quito(input_circuit_path = "./data/qc/ent_mut2.qasm",
                ps_path = "./data/ps/ent.json",
-               output_path = './data/results/quito/'):
+               output_path = './data/results/quito/',
+               backend = None,
+               env = None):
     
     ini_file = build_quito_config(input_circuit_path, ps_path, output_path)
-    quito_run(root_con=ini_file)
+    quito_run(root_con=ini_file, backend=backend, env=env)
     #print(quito_run(root_con=ini_file))
     #quito_run(root_con="./tools/quito/data/swap_test.ini")
 
