@@ -20,7 +20,6 @@ import pandas as pd
 import time
 #import swap
 
-
 def dec2bin(value, n):
     a = 1
     list = []

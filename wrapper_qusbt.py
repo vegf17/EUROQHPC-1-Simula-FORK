@@ -26,14 +26,15 @@ def translate_ps(ps_path, num_qubits, meas_qubits):
     for in_st, prob_dist in ps_file["Prob"].items():
         meas_prob = {}
         for val, prob in prob_dist.items():
-            val_str=""
-            for i in meas_qubits:
-                val_str+=str(val[i-(num_qubits-1)])
-                meas_prob[val_str] = meas_prob.get(val_str,0) + prob
+            ps_str += f"{in_st},{val}={prob}\n"
+        #     val_str=""
+        #     for i in meas_qubits:
+        #         val_str+=str(val[i-(num_qubits-1)])
+        #         meas_prob[val_str] = meas_prob.get(val_str,0) + prob
 
-        for val, prob in meas_prob.items():
-            if (len(str(val)))==len(meas_qubits):
-                ps_str += f"{in_st},{val}={prob}\n"
+        # for val, prob in meas_prob.items():
+        #     if (len(str(val)))==len(meas_qubits):
+        #         ps_str += f"{in_st},{val}={prob}\n"
 
     return ps_str
 
