@@ -105,11 +105,13 @@ def build_qucat_config(input_circuit_path,
     return ini_file, funct, seed_file
 
 
-def exec_qucat(input_circuit_path, ps_path):
+def exec_qucat(input_circuit_path, ps_path, backend, env):
     ini_file, funct, seed_file = build_qucat_config(input_circuit_path, ps_path)
     qucat_run(ini_file=ini_file,
               functionality=funct,
-              seedrow_file=seed_file)
+              seedrow_file=seed_file,
+              backend=backend,
+              env=env)
 
     # if seed_file is None:
     #     inputs=f"3\n{funct}\n{ini_file}\n2\n4\n"
