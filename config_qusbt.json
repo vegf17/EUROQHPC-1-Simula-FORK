@@ -6,7 +6,7 @@
     "GA_parameter":{
         "population_size":10,
         "offspring_population_size":10,
-        "max_evaluations":500,
+        "max_evaluations":10,
         "mutation_probability":null,
         "mutation_distribution_index":null,
         "crossover_probability":null,
