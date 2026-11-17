@@ -50,7 +50,8 @@ def check_unique(l):
     return len(l) == len(set(l))
 
 def end_running():
-    exit()
+    return
+    # exit()
 
 def dec2bin(n,bit):
     a = 1
@@ -353,7 +354,8 @@ def input_coverage_partial(backend, env, root, inputID, valid_input, valid_outpu
                         result_file.write('The execution time of the quantum program is ' + "{:.2f}".format(T2) + "s.")
                         print("\tThe total run time is " + "{:.2f}".format(T1) + "s.")
                         print('\tThe execution time of the quantum program is ' + "{:.2f}".format(T2) + "s.")
-                        end_running()
+                        # end_running()
+                        return
                 #print('input='+i)
                 #print('output='+o)
                 for mark in range(len(valid_input)):
@@ -483,7 +485,8 @@ def output_coverage(backend, env, root, inputID, valid_input, valid_output, num_
                         result_file.write('The execution time of the quantum program is ' + "{:.2f}".format(T2) + "s.")
                         print("\tThe total run time is " + "{:.2f}".format(T1) + "s.")
                         print('\tThe execution time of the quantum program is ' + "{:.2f}".format(T2) + "s.")
-                        end_running()
+                        # end_running()
+                        return
                     for mark in range(len(valid_input)):
                         if valid_input[mark] == i and valid_output[mark] == o:
                             counts[mark][g] += 1
@@ -585,7 +588,8 @@ def output_coverage_partial(backend, env, root, inputID, valid_input, valid_outp
                             result_file.write('The execution time of the quantum program is ' + "{:.2f}".format(T2) + "s.")
                             print("\tThe total run time is " + "{:.2f}".format(T1) + "s.")
                             print('\tThe execution time of the quantum program is ' + "{:.2f}".format(T2) + "s.")
-                            end_running()
+                            # end_running()
+                            return
                     # print(i)
                     # print(result)
                     exe_count += 1
@@ -742,7 +746,8 @@ def input_output_coverage(backend, env, root, inputID, valid_input, valid_output
                         result_file.write('The execution time of the quantum program is ' + "{:.2f}".format(T2) + "s.")
                         print("\tThe total run time is " + "{:.2f}".format(T1) + "s.")
                         print('\tThe execution time of the quantum program is ' + "{:.2f}".format(T2) + "s.")
-                        end_running()
+                        # end_running()
+                        return
                     for mark in range(len(valid_input)):
                         if valid_input[mark] == i and valid_output[mark] == o:
                             counts[mark][g] += 1
@@ -845,7 +850,8 @@ def input_output_coverage_partial(backend, env, root, inputID, valid_input, vali
                             result_file.write('The execution time of the quantum program is ' + "{:.2f}".format(T2) + "s.")
                             print("\tThe total run time is " + "{:.2f}".format(T1) + "s.")
                             print('\tThe execution time of the quantum program is ' + "{:.2f}".format(T2) + "s.")
-                            end_running()
+                            # end_running()
+                            return
                     if flag[all_outputs.index(o)] == 0:
                         flag[all_outputs.index(o)] = 1
                     for mark in range(len(valid_input)):

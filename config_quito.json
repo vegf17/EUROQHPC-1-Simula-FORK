@@ -1,6 +1,6 @@
 {
     "quito_configuration":{
-        "coverage_criterion": "OC",
+        "coverage_criterion": "IC",
         "K": 5,
         "M": 1,
         "BUDGET": 5,
