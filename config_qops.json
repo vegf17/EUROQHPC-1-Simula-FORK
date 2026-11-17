@@ -1,0 +1,6 @@
+{
+    "cpsfile": "./tools/qops/data/grover.json",
+    "budget": 10,
+    "mode": "batch",
+    "batch": 100
+}

@@ -4,7 +4,7 @@ import numpy as np
 from mthree.utils import vector_to_quasiprobs, counts_to_vector
 from qiskit import QuantumCircuit
 
-from QOPS.abstract_classes import Executor
+from tools.qops.QOPS.abstract_classes import Executor
 
 
 class Circuit_Tester:
