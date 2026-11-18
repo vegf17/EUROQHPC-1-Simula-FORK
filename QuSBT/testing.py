@@ -74,8 +74,10 @@ def execute_quantum_program(backend, env, inputID, outputID, num_qubit, i, modul
         isa = pm.run(qc)
         sampler = SamplerV2(mode=backend)
         job = sampler.run([isa])
-        res = job.result()[0].data
-        result = list(res.values())[0].get_counts() #bcs only one qc is executed        
+        # res = job.result()[0].data
+        # result = list(res.values())[0].get_counts() #bcs, at the moment, all the quantum circuits we are using, only define one classical register to store the measurement results; if more than one classical register is defined, then this doesn't work as it should
+        res = job.result()[0].join_data() #if there is more than one classical register defined to store the result of a measurement, then we join the information of all measurements in a single one
+        result = res.get_counts()
     return result
 
 def check_WOO(i, o, valid_inputs, valid_outputs):
