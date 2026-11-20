@@ -87,6 +87,7 @@ def build_cps(qc, qc_name):
 
     with open(QOPS_PATH+"data/"+qc_name+".json", "w") as f:
         json.dump(cps, f)
+
     return QOPS_PATH+"data/"+qc_name+".json"
     
 
