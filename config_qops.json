@@ -1,5 +1,5 @@
 {
-    "cpsfile": "./tools/qops/data/grover.json",
+    "cpsfile": "./tools/qops/data/qftentangled.json",
     "budget": 10,
     "mode": "single",
     "batch": 100
