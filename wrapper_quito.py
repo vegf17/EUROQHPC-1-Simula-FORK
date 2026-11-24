@@ -89,8 +89,6 @@ def build_quito_config(input_circuit_path = "./data/qc/ent.qasm",
         data_folder.mkdir()
     if not result_folder.exists():
         result_folder.mkdir()
-    # if ini_file.exists():
-    #     return ini_file
 
     qc = QuantumCircuit.from_qasm_file(input_circuit_path)
     # print(qc)
@@ -123,10 +121,11 @@ def exec_quito(input_circuit_path = "./data/qc/ent_mut2.qasm",
                ps_path = "./data/ps/ent.json",
                output_path = './data/results/quito/',
                backend = None,
-               env = None):
+               env = None,
+               output_folder = None):
     
     ini_file = build_quito_config(input_circuit_path, ps_path, output_path)
-    quito_run(root_con=ini_file, backend=backend, env=env)
+    quito_run(root_con=ini_file, backend=backend, env=env, output_folder=output_folder)
     #print(quito_run(root_con=ini_file))
     #quito_run(root_con="./tools/quito/data/swap_test.ini")
 

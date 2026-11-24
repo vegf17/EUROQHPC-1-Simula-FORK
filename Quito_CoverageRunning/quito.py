@@ -225,11 +225,12 @@ def process_bar(percent, start_str='', end_str='', total_length=0):
     bar = '\r' + start_str + bar.ljust(total_length) + ' {:0>4.1f}%|'.format(percent*100) + end_str
     print(bar, end='', flush=True)
 
-def input_coverage(backend, env, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
+def input_coverage(backend, env, output_folder, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
     global T2
     #resultFolder = "./result/"
     #resultFolder = program_folder+ROOT+"result"+ROOT
-    resultFolder = "./data/results/quito/"+module_name+"/"
+    # resultFolder = "./data/results/quito/"+module_name+"/"
+    resultFolder = output_folder+"/"+module_name+"/"
     if not os.path.exists(resultFolder):
         os.makedirs(resultFolder)
     unique_inputs = get_unique(valid_input)
@@ -308,10 +309,11 @@ def input_coverage(backend, env, root, inputID, valid_input, valid_output, num_q
 
     print(f"Number of circuits executed (Full input coverage): {count_cases}")
 
-def input_coverage_partial(backend, env, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
+def input_coverage_partial(backend, env, output_folder, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
     global T2
     # resultFolder = program_folder + ROOT+"result"+ROOT
-    resultFolder = "./data/results/quito/"+module_name+"/"
+    # resultFolder = "./data/results/quito/"+module_name+"/"
+    resultFolder = output_folder+"/"+module_name+"/"
     if not os.path.exists(resultFolder):
         os.makedirs(resultFolder)
 
@@ -397,10 +399,11 @@ def input_coverage_partial(backend, env, root, inputID, valid_input, valid_outpu
     print(f"Number of circuits executed (Partial input coverage): {count_cases}")
 
 
-def input_coverage_no(backend, env, root, inputID, outputID, num_qubit, module_name, program_folder):
+def input_coverage_no(backend, env, output_folder, root, inputID, outputID, num_qubit, module_name, program_folder):
     global T2
     # resultFolder = program_folder + ROOT+"result"+ROOT
-    resultFolder = "./data/results/quito/"+module_name+"/"
+    # resultFolder = "./data/results/quito/"+module_name+"/"
+    resultFolder = output_folder+"/"+module_name+"/"
     if not os.path.exists(resultFolder):
         os.makedirs(resultFolder)
 
@@ -439,10 +442,11 @@ def input_coverage_no(backend, env, root, inputID, outputID, num_qubit, module_n
 
 
 
-def output_coverage(backend, env, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
+def output_coverage(backend, env, output_folder, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
     global T2
     # resultFolder = program_folder + ROOT+"result"+ROOT
-    resultFolder = "./data/results/quito/"+module_name+"/"
+    # resultFolder = "./data/results/quito/"+module_name+"/"
+    resultFolder = output_folder+"/"+module_name+"/"
     if not os.path.exists(resultFolder):
         os.makedirs(resultFolder)
 
@@ -539,10 +543,11 @@ def output_coverage(backend, env, root, inputID, valid_input, valid_output, num_
 
     print(f"Number of circuits executed (Full output coverage): {count_cases}")
 
-def output_coverage_partial(backend, env, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
+def output_coverage_partial(backend, env, output_folder, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
     global T2
     # resultFolder = program_folder + ROOT+"result"+ROOT
-    resultFolder = "./data/results/quito/"+module_name+"/"
+    # resultFolder = "./data/results/quito/"+module_name+"/"
+    resultFolder = output_folder+"/"+module_name+"/"
     if not os.path.exists(resultFolder):
         os.makedirs(resultFolder)
 
@@ -642,10 +647,11 @@ def output_coverage_partial(backend, env, root, inputID, valid_input, valid_outp
 
     print(f"Number of circuits executed (Partial output coverage): {count_cases}")
 
-def output_coverage_no(backend, env, root, inputID, outputID, num_qubit, module_name, program_folder):
+def output_coverage_no(backend, env, output_folder, root, inputID, outputID, num_qubit, module_name, program_folder):
     global T2
     # resultFolder = program_folder + ROOT+"result"+ROOT
-    resultFolder = "./data/results/quito/"+module_name+"/"
+    # resultFolder = "./data/results/quito/"+module_name+"/"
+    resultFolder = output_folder+"/"+module_name+"/"
     if not os.path.exists(resultFolder):
         os.makedirs(resultFolder)
 
@@ -699,10 +705,11 @@ def output_coverage_no(backend, env, root, inputID, outputID, num_qubit, module_
     print(f"Number of circuits executed (Output coverage, no PS): {count_cases}")
 
 
-def input_output_coverage(backend, env, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
+def input_output_coverage(backend, env, output_folder, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
     global T2
     # resultFolder = program_folder + ROOT+"result"+ROOT
-    resultFolder = "./data/results/quito/"+module_name+"/"
+    # resultFolder = "./data/results/quito/"+module_name+"/"
+    resultFolder = output_folder+"/"+module_name+"/"
     if not os.path.exists(resultFolder):
         os.makedirs(resultFolder)
 
@@ -801,10 +808,11 @@ def input_output_coverage(backend, env, root, inputID, valid_input, valid_output
 
     print(f"Number of circuits executed (Full input-output coverage): {count_cases}")
 
-def input_output_coverage_partial(backend, env, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
+def input_output_coverage_partial(backend, env, output_folder, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder):
     global T2
     # resultFolder = program_folder + ROOT+"result"+ROOT
-    resultFolder = "./data/results/quito/"+module_name+"/"
+    # resultFolder = "./data/results/quito/"+module_name+"/"
+    resultFolder = output_folder+"/"+module_name+"/"
     if not os.path.exists(resultFolder):
         os.makedirs(resultFolder)
 
@@ -895,10 +903,11 @@ def input_output_coverage_partial(backend, env, root, inputID, valid_input, vali
 
     print(f"Number of circuits executed (Partial input-output coverage): {count_cases}")
 
-def input_output_coverage_no(backend, env, root, inputID, outputID, num_qubit, module_name, program_folder):
+def input_output_coverage_no(backend, env, output_folder, root, inputID, outputID, num_qubit, module_name, program_folder):
     global T2
     # resultFolder = program_folder + ROOT+"result"+ROOT
-    resultFolder = "./data/results/quito/"+module_name+"/"
+    # resultFolder = "./data/results/quito/"+module_name+"/"
+    resultFolder = output_folder+"/"+module_name+"/"
     if not os.path.exists(resultFolder):
         os.makedirs(resultFolder)
 
@@ -1015,7 +1024,7 @@ def check_bin(bin_str, n):
             end_running()
 
 
-def quito_run(root_con=None, backend=None, env=None):
+def quito_run(root_con=None, backend=None, env=None, output_folder=None):
     global START
     if root_con is None:
         print("please enter the root of your configuration file.(.ini file)")
@@ -1087,7 +1096,7 @@ def quito_run(root_con=None, backend=None, env=None):
 
     if ps_category == 'no':
         if coverage_criterion == 'IC':
-            input_coverage_no(backend, env, root, inputID, outputID, num_qubit, module_name, program_folder)
+            input_coverage_no(backend, env, output_folder, root, inputID, outputID, num_qubit, module_name, program_folder)
         else:
             BUDGET = pow(2, len(inputID)) * 10  # default
             if config.get('quito_configuration', 'BUDGET') != None:
@@ -1098,9 +1107,9 @@ def quito_run(root_con=None, backend=None, env=None):
                 print("Error: Budget is smaller than the number of inputs.")
                 end_running()
             if coverage_criterion == 'OC':
-                output_coverage_no(backend, env, root, inputID, outputID, num_qubit, module_name, program_folder)
+                output_coverage_no(backend, env, output_folder, root, inputID, outputID, num_qubit, module_name, program_folder)
             elif coverage_criterion == 'IOC':
-                input_output_coverage_no(backend, env, root, inputID, outputID, num_qubit, module_name, program_folder)
+                input_output_coverage_no(backend, env, output_folder, root, inputID, outputID, num_qubit, module_name, program_folder)
 
 
     else:
@@ -1155,19 +1164,19 @@ def quito_run(root_con=None, backend=None, env=None):
 
         if ps_category == 'full':
             if coverage_criterion == 'IC':
-                input_coverage(backend, env, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder)
+                input_coverage(backend, env, output_folder, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder)
             elif coverage_criterion == 'OC':
-                output_coverage(backend, env, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder)
+                output_coverage(backend, env, output_folder, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder)
             elif coverage_criterion == 'IOC':
-                input_output_coverage(backend, env, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder)
+                input_output_coverage(backend, env, output_folder, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder)
 
         if ps_category == 'partial':
             if coverage_criterion == 'IC':
-                input_coverage_partial(backend, env, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder)
+                input_coverage_partial(backend, env, output_folder, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder)
             elif coverage_criterion == 'OC':
-                output_coverage_partial(backend, env, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder)
+                output_coverage_partial(backend, env, output_folder, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder)
             elif coverage_criterion == 'IOC':
-                input_output_coverage_partial(backend, env, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder)
+                input_output_coverage_partial(backend, env, output_folder, root, inputID, valid_input, valid_output, num_qubit, outputID, p, module_name, program_folder)
 
     print('\tThe execution time of the quantum program is ' + "{:.2f}".format(T2) + "s.")
 
