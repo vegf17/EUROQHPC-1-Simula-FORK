@@ -4,7 +4,7 @@ import sys
 class GenerateUnitTest():
 
     @staticmethod
-    def generateUnitTestClass(quantumProgram, inputID, outputID, num_qubit, inputs, input_str, times, program_folder, ROOT):
+    def generateUnitTestClass(quantumProgram, inputID, outputID, num_qubit, inputs, input_str, times, program_folder, ROOT, output_folder):
         qc_path = "./data/qc"
         qasm_program = qc_path + "/" + quantumProgram + ".qasm"        
         str_list = []
@@ -50,7 +50,8 @@ class GenerateUnitTest():
         # resultFolder = 'generatedTestSuites'
         # if not os.path.exists(sys.path[0]+ROOT+resultFolder):
         #     os.makedirs(sys.path[0]+ROOT+resultFolder)
-        f_root = './data/results/qusbt/'+quantumProgram+'/generatedTestSuites'
+        # f_root = './data/results/qusbt/'+quantumProgram+'/generatedTestSuites'
+        f_root = output_folder+"/"+quantumProgram+'/generatedTestSuites'
         if not os.path.exists(f_root):
             os.makedirs(f_root)
 

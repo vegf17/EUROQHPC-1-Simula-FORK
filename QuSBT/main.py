@@ -294,7 +294,7 @@ def check_full_ps(valid_input, p):
 def end_running():
     exit()
 
-def qusbt_run(ini_file, backend, env):
+def qusbt_run(ini_file, backend, env, output_folder):
     START = time.time()
 
     if os.path.isfile(ini_file) == True:
@@ -470,7 +470,7 @@ def qusbt_run(ini_file, backend, env):
     if mutation_probability_flag == True:
         config_dic['mutation_probability'] = mutation_probability
     config_dic['mutation_distribution_index'] = mutation_distribution_index
-    Search.search(config_dic, backend, env)
+    Search.search(config_dic, backend, env, output_folder)
     # Search.search(root, module_name, alg, len(inputID), beta)
     END = time.time()
     T1 = END-START

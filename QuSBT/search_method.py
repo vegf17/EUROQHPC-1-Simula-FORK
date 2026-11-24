@@ -27,7 +27,7 @@ RESULT_FOLDER = "./data/results/qusbt"
 
 class Search: 
     @staticmethod
-    def search(config_dic, backend, env):
+    def search(config_dic, backend, env, output_folder):
         wb = Workbook()
         solution_sheet = wb.active
         solution_sheet.title = 'Best Solution'
@@ -79,7 +79,7 @@ class Search:
                     count_times += 1
             count.append(count_times*100)
 
-        GenerateUnitTest.generateUnitTestClass(config_dic['module_name'], config_dic['inputID'], config_dic['outputID'], config_dic['num_qubit'], result_int, solution, count, config_dic['program_folder'],ROOT)
+        GenerateUnitTest.generateUnitTestClass(config_dic['module_name'], config_dic['inputID'], config_dic['outputID'], config_dic['num_qubit'], result_int, solution, count, config_dic['program_folder'],ROOT, output_folder)
 
 
         solution.insert(0, 'Solution')
@@ -97,7 +97,7 @@ class Search:
             solution_sheet.cell(row=3,column=l+1,value=total_time[l])
 
         # wb.save(config_dic['program_folder']+ ROOT +config_dic['module_name']+'_result.xlsx')
-        wb.save(RESULT_FOLDER + ROOT + config_dic['module_name'] + ROOT + config_dic['module_name'] + '_result.xlsx')
+        wb.save(output_folder + ROOT + config_dic['module_name'] + ROOT + config_dic['module_name'] + '_result.xlsx')
 
         print("\n")
         print(f'Computing time: ${algorithm.total_computing_time}')

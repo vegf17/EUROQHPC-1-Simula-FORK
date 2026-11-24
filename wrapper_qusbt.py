@@ -88,11 +88,11 @@ def build_qusbt_config(input_circuit_path,
     data_folder = Path(QUSBT_PATH,"data")
     qc_name = ps_path.split("/")[-1].replace(".json","")
     ini_file = Path(data_folder, qc_name + ".ini")
-    result_folder = Path("./data/results/qusbt")
     if not data_folder.exists():
         data_folder.mkdir()
-    if not result_folder.exists():
-        result_folder.mkdir()
+    # result_folder = Path("./data/results/qusbt")
+    # if not result_folder.exists():
+    #     result_folder.mkdir()
     
 
     qc = QuantumCircuit.from_qasm_file(input_circuit_path)
@@ -120,8 +120,8 @@ def build_qusbt_config(input_circuit_path,
     return ini_file
 
 
-def exec_qusbt(input_circuit_path, ps_path, backend, env):
+def exec_qusbt(input_circuit_path, ps_path, backend, env, output_folder):
     ini_file = build_qusbt_config(input_circuit_path, ps_path)
-    qusbt_run(ini_file=ini_file, backend=backend, env=env)
+    qusbt_run(ini_file=ini_file, backend=backend, env=env, output_folder=output_folder)
 
 
