@@ -1,5 +1,6 @@
 from pathlib import Path 
 import json 
+import importlib
 
 from qiskit import QuantumCircuit
 
@@ -9,17 +10,26 @@ from qiskit import QuantumCircuit
 from tools.qops.QOPS.Test_CUT_CPS import get_compact_program_specification_Z
 from tools.qops.QOPS.Tester import Circuit_Tester
 
-import importlib
+from main import NOISE_MODEL, FAKE_PROVIDERS
 
 QOPS_PATH = "./tools/qops/"
 CONFIG_QOPS = QOPS_PATH + "config_qops.json"
 
-def get_executor(backend, env):
-    exec_path = QOPS_PATH+"data/"+f"{backend.name}"+"_Executor.py"
+
+
+def get_executor(backend, env, noise_model, noise_model_dict=None):
+    if noise_model!="Noisy":
+        exec_path = QOPS_PATH+"data/"+f"{backend.name}"+"_Executor.py"
+    else:
+        exec_path = QOPS_PATH+"data/"+f"{noise_model}"+"_Executor.py"
     if not Path(exec_path).exists():
-        return create_executor(backend, env)
+        return create_executor(backend, env, noise_model, noise_model_dict)
     
-    class_name = f"{backend.name}_Executor"
+    if noise_model!="Noisy":
+        class_name = f"{backend.name}_Executor"
+    else:
+        class_name = f"{noise_model}_Executor"
+
     spec = importlib.util.spec_from_file_location(name=class_name,location=exec_path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -27,9 +37,13 @@ def get_executor(backend, env):
     return executor()
 
 
-def create_executor(backend, env):
-    exec_path = QOPS_PATH+"data/"+f"{backend.name}"+"_Executor.py"
-    class_name = f"{backend.name}_Executor"
+def create_executor(backend, env, noise_model, noise_model_dict=None):
+    if env!="Noisy": #assuming that all qpu backends have an attribute backend.name
+        exec_path = QOPS_PATH+"data/"+f"{backend.name}"+"_Executor.py"
+        class_name = f"{backend.name}_Executor"
+    else:
+        exec_path = QOPS_PATH+"data/"+f"{noise_model}"+"_Executor.py"
+        class_name = f"{noise_model}_Executor"
     # if not Path(exec_path).exists():
         #defining the initial imports
     s = "from tools.qops.QOPS.abstract_classes import Executor\n"
@@ -39,8 +53,17 @@ def create_executor(backend, env):
     s+= "from qiskit.quantum_info import SparsePauliOp\n"
     if env=="Sim":
         s+= "from qiskit_aer import AerSimulator\n"
-    elif env=="Noisy":
-        s+= f"from qiskit_ibm_runtime.fake_provider import {backend.backend_name.title().replace("_","")}\n"
+    elif env=="Noisy" and noise_model in FAKE_PROVIDERS:
+        s+= f"from qiskit_ibm_runtime.fake_provider import {noise_model.title().replace("_","")}\n"
+    elif env=="Noisy" and noise_model in NOISE_MODEL:
+        s+= "import numpy as np\n"
+        s+= "from qiskit_aer import AerSimulator\n"
+        s+= "from qiskit_aer.noise import NoiseModel\n"
+        s+= f"from noise_models.{noise_model} import {noise_model}"
+    else: #qpu
+        pass 
+        #each qpu should have different ways to be imported
+        #should create a function that distinguishes between the different login methods
     s+="\n"
     #defining the class and the respective mandatory functions
     s+=f"class {class_name}(Executor):\n"
@@ -48,8 +71,14 @@ def create_executor(backend, env):
     if env=="Sim":
         s+=f"\t\tself.backend=AerSimulator()\n"
         s+="\t\tself.backend.set_option(\"method\", \"statevector\")\n"
-    else:
-        s+=f"\t\tself.backend={backend.backend_name.title().replace("_","")}()\n"
+    elif env=="Noisy" and noise_model in FAKE_PROVIDERS:
+        s+=f"\t\tself.backend={noise_model.title().replace("_","")}()\n"
+    elif env=="Noisy" and noise_model in NOISE_MODEL:
+        s+=f"\t\tself.backend=AerSimulator(noise_model=NoiseModel().from_dict({noise_model_dict}))\n"
+    else: #qpu
+        pass
+        #each qpu should have a different way of being called
+        #similar to the other qpu case, a function should be created
     s+=f"\t\tself.pass_manager=generate_preset_pass_manager(backend=self.backend, optimization_level=3)\n"
     s+=f"\t\tself.shots=1000\n"
     s+="\n"
@@ -69,8 +98,12 @@ def create_executor(backend, env):
     s+="\n"
     s+="\t\treturn [x.data.evs for x in results]"
 
-    with open(QOPS_PATH+"data/"+f"{backend.name}"+"_Executor.py", "w") as f:
-        f.write(s)
+    if env!="Noisy": #assuming that all qpu backends have an attribute backend.name
+        with open(QOPS_PATH+"data/"+f"{backend.name}"+"_Executor.py", "w") as f:
+            f.write(s)
+    else:
+        with open(QOPS_PATH+"data/"+f"{noise_model}"+"_Executor.py", "w") as f:
+            f.write(s)
 
     spec = importlib.util.spec_from_file_location(name=class_name,location=exec_path)
     module = importlib.util.module_from_spec(spec)
@@ -96,10 +129,10 @@ def from_qops_config(ps_name):
         qops_config = json.load(f)
 
     #automatically updates the qops config file with the quantum program that is being executed
-    if ps_name not in qops_config["cpsfile"]: 
-        qops_config["cpsfile"] = QOPS_PATH+"data/"+ps_name+".json"
-        with open(CONFIG_QOPS, "w") as f:
-            json.dump(qops_config, f, indent=4)
+    qops_config["cpsfile"] = QOPS_PATH+"data/"+ps_name+".json"
+    with open(CONFIG_QOPS, "w") as f:
+        json.dump(qops_config, f, indent=4)
+    
     cps = qops_config["cpsfile"]
     budget = qops_config["budget"]
     mode = qops_config["mode"]
@@ -116,15 +149,18 @@ def exec_qops(input_circuit_path,
               output=None,
               threshold=None, 
               backend=None, 
-              env=None):
+              env=None,
+              noise_model=None,
+              output_folder=None,
+              noise_model_dict=None):
 
     qc_name = input_circuit_path.split('/')[-1].replace(".qasm","")
     qc = QuantumCircuit.from_qasm_file(input_circuit_path)    
     
     if not Path(QOPS_PATH+"data/").exists():
         Path(QOPS_PATH+"data/").mkdir()
-    if not Path("./data/results/qops").exists():
-        Path("./data/results/qops").mkdir()
+    # if not Path("./data/results/qops").exists():
+    #     Path("./data/results/qops").mkdir()
     # if not Path(f"./data/results/qops/{qc_name}").exists():
     #     Path(f"./data/results/qops/{qc_name}").mkdir()
 
@@ -134,7 +170,7 @@ def exec_qops(input_circuit_path,
     with open(cps, "r") as f:
         cps_file = json.load(f)
 
-    executor = get_executor(backend, env)
+    executor = get_executor(backend, env, noise_model, noise_model_dict)
     
     ct = Circuit_Tester(
         CUT=qc,
@@ -144,7 +180,8 @@ def exec_qops(input_circuit_path,
         budget=budget,
         mode=mode,
         batch=batch,
-        output=output+"qops/"+qc_name+".txt"
+        output=output_folder+"/"+qc_name+".txt"
+        # output=output+"qops/"+qc_name+".txt"
     )
 
     result = ct.run_randomsearch()
@@ -155,5 +192,4 @@ def exec_qops(input_circuit_path,
 # print()
 # print("FakeAlgiers")
 # exec_qops("./data/qc/ent.qasm", "./data/results/", 0.01, FakeAlgiers(), "Noisy")
-
 
