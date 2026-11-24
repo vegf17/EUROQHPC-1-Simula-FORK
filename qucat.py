@@ -435,7 +435,7 @@ def end_running():
 
 
 #new function
-def qucat_run(ini_file=None, functionality=1, seedrow_file=None, backend=None, env=None):
+def qucat_run(ini_file=None, functionality=1, seedrow_file=None, backend=None, env=None, output_folder=None):
     # print(f"\tini_file --> {ini_file}")
     # print(f"\tfunctionality --> {functionality}")
     # print(f"\tseedrow_file --> {seedrow_file}")
@@ -466,11 +466,11 @@ def qucat_run(ini_file=None, functionality=1, seedrow_file=None, backend=None, e
                             config_dic['seedrow'] = seedrow_file
                     if functionality==1:
                         start = time.time()
-                        tools.qucat.executing.comb_testing_scenario1(backend, env, config_dic)
+                        tools.qucat.executing.comb_testing_scenario1(backend, env, output_folder, config_dic)
                         end = time.time()
                     else:
                         start = time.time()
-                        tools.qucat.executing.comb_testing_scenario2(backend, env, config_dic)
+                        tools.qucat.executing.comb_testing_scenario2(backend, env, output_folder,config_dic)
                         end = time.time()       
                     print("\tThe total running time is "+str(end-start)+"s.")             
 

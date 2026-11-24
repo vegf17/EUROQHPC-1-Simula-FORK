@@ -52,7 +52,8 @@ class GenerateUnitTest():
         fileName = className + ".py"
 
         # resultFolder = 'generatedTestSuites'
-        f_root = './data/results/qucat/'+quantumProgram+'/generatedTestSuites'
+        # f_root = './data/results/qucat/'+quantumProgram+'/generatedTestSuites'
+        f_root = program_folder+"/"+quantumProgram+'/generatedTestSuites'
 
         # f_root = os.path.join(sys.path[0], resultFolder)
         #print(f"result_folder --> {f_root}")

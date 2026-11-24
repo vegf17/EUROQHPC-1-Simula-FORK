@@ -113,12 +113,12 @@ def execute_test_case(backend, env, input, config_dic):
 
 
 # doing testing
-def comb_testing_scenario1(backend, env, config_dic):
-    result_root = os.path.join(RESULT_FOLDER, config_dic['module_name'], config_dic['module_name']+'_FunOne')
+def comb_testing_scenario1(backend, env, output_folder, config_dic):
+    result_root = os.path.join(output_folder, config_dic['module_name'], config_dic['module_name']+'_FunOne')
     # print(f"\t\tcomb_testing_scenario1 (result_root):{result_root}")
     if not os.path.exists(result_root):
         os.makedirs(result_root)
-    generate_test_suite(config_dic, 'FunOne', config_dic['k'])
+    generate_test_suite(config_dic, output_folder, 'FunOne', config_dic['k'])
     test_suite_file = os.path.join(result_root, config_dic['module_name'] + '_input_k' + str(config_dic['k']) + '.txt')
     # print(f"\t\tcomb_testing_scenario1 (test_suite_file):{test_suite_file}")
     execution_time = 0
@@ -145,7 +145,7 @@ def comb_testing_scenario1(backend, env, config_dic):
                 count_fail += 1
     test_result_file = os.path.join(result_root, config_dic['module_name'] + '_result_k' + str(config_dic['k']) + '.txt')
     # print(f"\t\tcomb_testing_scenario1 (test_result_file):{test_result_file}")
-    GenerateUnitTest.generateUnitTestClass(config_dic['module_name'], config_dic['inputID'], config_dic['outputID'], config_dic['num_qubit'], inputs_list, inputs_str_list, counts_list, RESULT_FOLDER, 1, config_dic['k'])
+    GenerateUnitTest.generateUnitTestClass(config_dic['module_name'], config_dic['inputID'], config_dic['outputID'], config_dic['num_qubit'], inputs_list, inputs_str_list, counts_list, output_folder, 1, config_dic['k'])
     with open(test_result_file, 'w') as result_file:
         result_file.write('inputs' + '\t' + 'outputs' + '\t' + 'result' +'\n')
         print("\tThe number of test cases:" + str(len(list_data)))
@@ -163,8 +163,8 @@ def comb_testing_scenario1(backend, env, config_dic):
         # df.to_excel(os.path.join(result_root, config_dic['module_name'] + '.xlsx'), sheet_name='test result', index=False)
 
 
-def comb_testing_scenario2(backend, env, config_dic):
-    result_root = os.path.join(RESULT_FOLDER, config_dic['module_name'], config_dic['module_name']+'_FunTwo')
+def comb_testing_scenario2(backend, env, output_folder, config_dic,):
+    result_root = os.path.join(output_folder, config_dic['module_name'], config_dic['module_name']+'_FunTwo')
     # print(f"\t\tcomb_testing_scenario2 (result_root):{result_root}")
     if not os.path.exists(result_root):
         os.makedirs(result_root)
@@ -200,7 +200,7 @@ def comb_testing_scenario2(backend, env, config_dic):
         if flag_fail == True:
             break
     test_result_file = os.path.join(result_root, config_dic['module_name'] + '_result' + '.txt')
-    GenerateUnitTest.generateUnitTestClass(config_dic['module_name'], config_dic['inputID'], config_dic['outputID'], config_dic['num_qubit'], inputs_list, inputs_str_list, counts_list, RESULT_FOLDER, 2, config_dic['k'])
+    GenerateUnitTest.generateUnitTestClass(config_dic['module_name'], config_dic['inputID'], config_dic['outputID'], config_dic['num_qubit'], inputs_list, inputs_str_list, counts_list, output_folder, 2, config_dic['k'])
     # print(f"\t\tcomb_testing_scenario1 (test_result_file):{test_result_file}")
     with open(test_result_file, 'w') as result_file:
         result_file.write('inputs' + '\t' + 'outputs' + '\t' + 'result' + '\n')

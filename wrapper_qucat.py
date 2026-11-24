@@ -73,11 +73,12 @@ def build_qucat_config(input_circuit_path,
     data_folder = Path(QUCAT_PATH,"data")
     qc_name = ps_path.split("/")[-1].replace(".json","")
     ini_file = Path(data_folder, qc_name + ".ini")
-    result_folder = Path("./data/results/qucat")
     if not data_folder.exists():
         data_folder.mkdir()
-    if not result_folder.exists():
-        result_folder.mkdir()
+    
+    # result_folder = Path("./data/results/qucat")
+    # if not result_folder.exists():
+    #     result_folder.mkdir()
     
 
     qc = QuantumCircuit.from_qasm_file(input_circuit_path)
@@ -105,13 +106,14 @@ def build_qucat_config(input_circuit_path,
     return ini_file, funct, seed_file
 
 
-def exec_qucat(input_circuit_path, ps_path, backend, env):
+def exec_qucat(input_circuit_path, ps_path, backend, env, output_folder):
     ini_file, funct, seed_file = build_qucat_config(input_circuit_path, ps_path)
     qucat_run(ini_file=ini_file,
               functionality=funct,
               seedrow_file=seed_file,
               backend=backend,
-              env=env)
+              env=env,
+              output_folder=output_folder)
 
     # if seed_file is None:
     #     inputs=f"3\n{funct}\n{ini_file}\n2\n4\n"
