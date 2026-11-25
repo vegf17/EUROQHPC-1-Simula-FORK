@@ -199,7 +199,8 @@ def exec_qops(input_circuit_path,
         cps_file = json.load(f)
 
     executor = get_executor(backend, env, noise_model, noise_model_dict)
-    
+
+    print(f"+++QOPS output folder: {output_folder}+++       {Path(output_folder).exists()}")
     ct = Circuit_Tester(
         CUT=qc,
         CPS=cps_file,
