@@ -16,16 +16,37 @@ QOPS_PATH = "./tools/qops/"
 CONFIG_QOPS = QOPS_PATH + "config_qops.json"
 
 
+def qpu_imports_executor(backend, env) -> str:
+    s=""
+    if env=="IBM":
+        s+="from qiskit_ibm_runtime import QiskitRuntimeService\n"
+        s+="import json\n"
+    return s
+
+def qpu_for_executor(backend, env) -> str:
+    print(backend.name)
+    s=""
+    if env=="IBM":
+        s+=f"\t\tself.backend=QiskitRuntimeService().backend(name=\"{backend.name}\")\n"
+        # s+="\t\twith open(\"credentials.json\", \"r\") as f:\n"
+        # s+="\t\t\tcredentials = json.load(f)\n"
+        # s+="\t\tservice = QiskitRuntimeService(\n"
+        # s+="\t\t\t\tchannel=\"ibm_cloud\",\n"
+        # s+="\t\t\t\ttoken=credentials[\"IBM\"][\"token\"],\n"
+        # s+="\t\t\t\tinstance=credentials[\"IBM\"][\"instance\"])\n"
+        # s+='\t\tself.backend=service.least_busy(operational=True, simulator=False)\n'
+    return s
 
 def get_executor(backend, env, noise_model, noise_model_dict=None):
-    if noise_model!="Noisy":
+    if env!="Noisy":
         exec_path = QOPS_PATH+"data/"+f"{backend.name}"+"_Executor.py"
     else:
         exec_path = QOPS_PATH+"data/"+f"{noise_model}"+"_Executor.py"
-    if not Path(exec_path).exists():
-        return create_executor(backend, env, noise_model, noise_model_dict)
+    # if not Path(exec_path).exists():
+    #     return create_executor(backend, env, noise_model, noise_model_dict)
+    create_executor(backend, env, noise_model, noise_model_dict)
     
-    if noise_model!="Noisy":
+    if env!="Noisy": #assuming also that all QPUs have an attribute name
         class_name = f"{backend.name}_Executor"
     else:
         class_name = f"{noise_model}_Executor"
@@ -59,9 +80,9 @@ def create_executor(backend, env, noise_model, noise_model_dict=None):
         s+= "import numpy as np\n"
         s+= "from qiskit_aer import AerSimulator\n"
         s+= "from qiskit_aer.noise import NoiseModel\n"
-        s+= f"from noise_models.{noise_model} import {noise_model}"
+        # s+= f"from noise_models.{noise_model} import {noise_model}"
     else: #qpu
-        pass 
+        s+=qpu_imports_executor(backend, env)
         #each qpu should have different ways to be imported
         #should create a function that distinguishes between the different login methods
     s+="\n"
@@ -76,6 +97,7 @@ def create_executor(backend, env, noise_model, noise_model_dict=None):
     elif env=="Noisy" and noise_model in NOISE_MODEL:
         s+=f"\t\tself.backend=AerSimulator(noise_model=NoiseModel().from_dict({noise_model_dict}))\n"
     else: #qpu
+        s+=qpu_for_executor(backend, env)
         pass
         #each qpu should have a different way of being called
         #similar to the other qpu case, a function should be created
@@ -92,11 +114,17 @@ def create_executor(backend, env, noise_model, noise_model_dict=None):
     s+="\t\t\tisa_obs = M1.apply_layout(isa_qc.layout)\n"
     s+="\t\t\tpubs.append((isa_qc, isa_obs))\n"
     s+="\n"
-    s+="\t\twith Session(backend=self.backend) as session:\n"
-    s+="\t\t\testimator=Estimator(mode=session, options=EstimatorOptions(default_shots=self.shots))\n"
-    s+="\t\t\tresults=estimator.run(pubs).result()\n"
-    s+="\n"
-    s+="\t\treturn [x.data.evs for x in results]"
+    if env=="Sim" or env=="Noisy":
+        s+="\t\twith Session(backend=self.backend) as session:\n"
+        s+="\t\t\testimator=Estimator(mode=session, options=EstimatorOptions(default_shots=self.shots))\n"
+        s+="\t\t\tresults=estimator.run(pubs).result()\n"
+        s+="\n"
+        s+="\t\treturn [x.data.evs for x in results]"
+    else: #testing for qpus
+        s+="\t\t\testimator=Estimator(mode=self.backend, options=EstimatorOptions(default_shots=self.shots))\n"
+        s+="\t\t\tresults=estimator.run(pubs).result()\n"
+        s+="\n"
+        s+="\t\treturn [x.data.evs for x in results]"
 
     if env!="Noisy": #assuming that all qpu backends have an attribute backend.name
         with open(QOPS_PATH+"data/"+f"{backend.name}"+"_Executor.py", "w") as f:
