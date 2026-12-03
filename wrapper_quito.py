@@ -117,9 +117,9 @@ def build_quito_config(input_circuit_path = "./data/qc/ent.qasm",
 
     return ini_file
 
-def exec_quito(input_circuit_path = "./data/qc/ent_mut2.qasm",
-               ps_path = "./data/ps/ent.json",
-               output_path = './data/results/quito/',
+def exec_quito(input_circuit_path = None,
+               ps_path = None,
+               output_path = None,
                backend = None,
                env = None,
                output_folder = None):
