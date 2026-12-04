@@ -16,7 +16,3 @@ def run(qc):
     #circuit_drawer(qc, filename='./swap_circuit')
     
 print(run(QuantumCircuit(3,3)))
-
-
-
-

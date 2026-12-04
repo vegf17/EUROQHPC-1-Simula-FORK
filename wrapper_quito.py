@@ -80,42 +80,51 @@ def build_quito_config(input_circuit_path = "./data/qc/ent.qasm",
     however, there are some Quito settings, specifically the ones regarding the *quito_configuration* field, that are not in config.json
     for those settings, the user can modify the file config_quito.json (./tools/quito)
     """
-    #build a folder for quito data made from our resources
-    data_folder = Path(QUITO_PATH,"data")
-    qc_name = ps_path.split("/")[-1].replace(".json","")
-    ini_file = Path(data_folder, qc_name + ".ini")
-    result_folder = Path(output_path+"/quito")
-    if not data_folder.exists():
-        data_folder.mkdir()
-    if not result_folder.exists():
-        result_folder.mkdir()
 
-    qc = QuantumCircuit.from_qasm_file(input_circuit_path)
-    # print(qc)
-    num_qubits = qc.num_qubits
-    meas_qubits = []
-    for instruction in qc.data:
-        if instruction.operation.name == 'measure':
-            for q in instruction.qubits:
-                meas_qubits.append(qc.find_bit(q).index)
-    #program
-    p1 = program_part(input_circuit_path, num_qubits, meas_qubits)
+    with open(CONFIG_QUITO, "r") as f:
+        quito_config = json.load(f)
+    #for backward compatibility (recall that QUITO runs programs in .py) we add the key "ini" to "config_quito.json"
+    #if the values of this key is not None and it is valid (i.e. the path exists), then it overwrites the "input_circuit" from "config.json" and the indicated ini file is used to proceed the analysis
+    if quito_config["ini"] is not None and Path(quito_config["ini"]).exists():
+        ini_file = quito_config["ini"]
+    else:   
+        #build a folder for quito data made from our resources
+        data_folder = Path(QUITO_PATH,"data")
+        qc_name = ps_path.split("/")[-1].replace(".json","")
+        ini_file = Path(data_folder, qc_name + ".ini")
+        result_folder = Path(output_path+"/quito")
+        if not data_folder.exists():
+            data_folder.mkdir()
+        if not result_folder.exists():
+            result_folder.mkdir()
 
-    #program_specification and program_specification_category
-    if ps_path is None:
-        p2 = "[program_specification_category]\nps_category=no"
-    else:
-        ps_cat, ps_str = translate_ps(ps_path, num_qubits, meas_qubits)
+        qc = QuantumCircuit.from_qasm_file(input_circuit_path)
+        # print(qc)
+        num_qubits = qc.num_qubits
+        meas_qubits = []
+        for instruction in qc.data:
+            if instruction.operation.name == 'measure':
+                for q in instruction.qubits:
+                    meas_qubits.append(qc.find_bit(q).index)
+        #program
+        p1 = program_part(input_circuit_path, num_qubits, meas_qubits)
 
-    #quito_configuration
-    p3 = quito_config_part(num_qubits) 
+        #program_specification and program_specification_category
+        if ps_path is None:
+            p2 = "[program_specification_category]\nps_category=no"
+        else:
+            ps_cat, ps_str = translate_ps(ps_path, num_qubits, meas_qubits)
 
-    res = p1+"\n\n"+ps_cat+"\n\n"+ps_str+"\n\n"+p3
-    # print(res)
-    with open(ini_file, "w") as f:
-        f.write(res)
+        #quito_configuration
+        p3 = quito_config_part(num_qubits) 
+
+        res = p1+"\n\n"+ps_cat+"\n\n"+ps_str+"\n\n"+p3
+        # print(res)
+        with open(ini_file, "w") as f:
+            f.write(res)
 
     return ini_file
+
 
 def exec_quito(input_circuit_path = None,
                ps_path = None,
@@ -123,8 +132,9 @@ def exec_quito(input_circuit_path = None,
                backend = None,
                env = None,
                output_folder = None):
-    
+
     ini_file = build_quito_config(input_circuit_path, ps_path, output_path)
+
     quito_run(root_con=ini_file, backend=backend, env=env, output_folder=output_folder)
     #print(quito_run(root_con=ini_file))
     #quito_run(root_con="./tools/quito/data/swap_test.ini")

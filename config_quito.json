@@ -1,4 +1,5 @@
 {
+    "ini": null,
     "quito_configuration":{
         "coverage_criterion": "IC",
         "K": 5,

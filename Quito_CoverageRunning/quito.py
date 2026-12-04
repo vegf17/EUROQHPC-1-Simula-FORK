@@ -131,7 +131,6 @@ def execute_quantum_program(backend, env, root, inputID, outputID, num_qubit, i,
     q = QuantumRegister(num_qubit)
     c = ClassicalRegister(len(outputID))
     qc_init = QuantumCircuit(q, c)
-    qc_qasm = QuantumCircuit.from_qasm_file(root)
     for j in range(len(inputID)):
         # print(i)
         if i[len(inputID) - 1 - j] == '1':
@@ -139,11 +138,16 @@ def execute_quantum_program(backend, env, root, inputID, outputID, num_qubit, i,
             qc_init.x(int(inputID[j]))
     # print(f"num_qubits_qc_init: {qc_init.num_qubits}")
     # print(f"num_qubits_qc_qasm: {qc_qasm.num_qubits}")
-    qc = qc_init.compose(qc_qasm)
-    # print(qc)
-    #module = importlib.import_module(module_name)
-    #run_method = getattr(module,"run")
-    #run_method(qc)
+    if ".qasm" in root:
+        qc_qasm = QuantumCircuit.from_qasm_file(root)
+        qc = qc_init.compose(qc_qasm)
+    elif ".py" in root:
+        qc=qc_init
+        module = importlib.import_module(module_name)
+        run_method = getattr(module,"run")
+        run_method(qc)
+    else:
+        raise ValueError(f"The extension of {root} is neither .py nor .qasm")
 
     #./tools/quito/sample/configuration.ini
     # result = execute(qc, Aer.get_backend('qasm_simulator'), shots=1).result().get_counts(qc)
