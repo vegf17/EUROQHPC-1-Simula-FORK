@@ -319,6 +319,9 @@ def qusbt_run(ini_file, backend, env, output_folder):
     sys.path.append(program_folder)
     # print(program_file.split('.')[0])
     module_name = program_file.split('.')[0]
+    # print(program_file.split('.')[-1])
+    qp_extension = program_file.split('.')[-1]
+
 
     # get inputID, outputID and numner of qubits
     try:
@@ -451,6 +454,7 @@ def qusbt_run(ini_file, backend, env, output_folder):
     config_dic['program_folder'] = program_folder
     config_dic['root'] = ini_file
     config_dic['module_name'] = module_name
+    config_dic['qp_extension'] = qp_extension
     config_dic['num_qubit'] = num_qubit
     config_dic['inputID'] = inputID
     config_dic['outputID'] = outputID
@@ -660,6 +664,7 @@ if __name__ == '__main__':
         config_dic['program_folder'] = program_folder
         config_dic['root'] = root_con_string
         config_dic['module_name'] = module_name
+        config_dic['qp_extension'] = qp_extension
         config_dic['num_qubit'] = num_qubit
         config_dic['inputID'] = inputID
         config_dic['outputID'] = outputID

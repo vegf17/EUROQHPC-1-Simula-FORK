@@ -78,8 +78,8 @@ class Search:
                 if valid_input[i] == solution[l] and pt[l] > 0:
                     count_times += 1
             count.append(count_times*100)
-
-        GenerateUnitTest.generateUnitTestClass(config_dic['module_name'], config_dic['inputID'], config_dic['outputID'], config_dic['num_qubit'], result_int, solution, count, config_dic['program_folder'],ROOT, output_folder)
+ 
+        GenerateUnitTest.generateUnitTestClass(config_dic['module_name'], config_dic['inputID'], config_dic['outputID'], config_dic['num_qubit'], result_int, solution, count, config_dic['program_folder'],ROOT, output_folder, config_dic["qp_extension"])
 
 
         solution.insert(0, 'Solution')

@@ -42,7 +42,7 @@ def wrong_output(i, right_output):
         return True  # existing wrong output
     return False
 
-def execute_quantum_program(backend, env, inputID, outputID, num_qubit, i, module_name, times): #module_name is the name of the quantum program file
+def execute_quantum_program(backend, env, inputID, outputID, num_qubit, i, module_name, times, qp_extension): #module_name is the name of the quantum program file
     # print("-------------------------------------------------")
     # print(f"inputID = {inputID}")
     # print(f"outputID = {outputID}")
@@ -54,15 +54,20 @@ def execute_quantum_program(backend, env, inputID, outputID, num_qubit, i, modul
     q = QuantumRegister(num_qubit)
     c = ClassicalRegister(len(outputID))
     qc_init = QuantumCircuit(q, c)
-    qc_qasm = QuantumCircuit.from_qasm_file("./data/qc/"+module_name+".qasm")
     i = dec2bin(i, len(inputID)) # Turning one integer into binary number
     for j in range(len(inputID)):
         if i[len(inputID) - 1 - j] == '1':
             qc_init.x(inputID[j])
-    qc = qc_init.compose(qc_qasm)
-    # module = importlib.import_module(module_name)
-    # run_method = getattr(module,"run")
-    # run_method(qc)
+    if "qasm" in qp_extension:
+        qc_qasm = QuantumCircuit.from_qasm_file("./data/qc/"+module_name+".qasm")
+        qc = qc_init.compose(qc_qasm)
+    elif "py" in qp_extension:
+        qc=qc_init
+        module = importlib.import_module(module_name)
+        run_method = getattr(module,"run")
+        run_method(qc)
+    else:   
+        raise ValueError(f"The extension {qp_extension} is neither .py nor .qasm")
     
     # result = execute(qc, Aer.get_backend('qasm_simulator'), shots=times).result().get_counts(qc)
     if env=="Sim":
@@ -127,7 +132,7 @@ def calculate_fail_number_GA(backend, env, input, config_dic, solution_sheet, lo
 
         ##
         start = time.time()
-        temp = execute_quantum_program(backend, env, config_dic['inputID'], config_dic['outputID'], config_dic['num_qubit'], i, config_dic['module_name'], count_times*100)
+        temp = execute_quantum_program(backend, env, config_dic['inputID'], config_dic['outputID'], config_dic['num_qubit'], i, config_dic['module_name'], count_times*100,config_dic['qp_extension'])
         end = time.time()
 
         exe_time = solution_sheet['B4'].value + end - start

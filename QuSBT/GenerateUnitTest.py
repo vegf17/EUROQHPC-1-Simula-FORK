@@ -4,13 +4,15 @@ import sys
 class GenerateUnitTest():
 
     @staticmethod
-    def generateUnitTestClass(quantumProgram, inputID, outputID, num_qubit, inputs, input_str, times, program_folder, ROOT, output_folder):
+    def generateUnitTestClass(quantumProgram, inputID, outputID, num_qubit, inputs, input_str, times, program_folder, ROOT, output_folder, qp_extension):
+        print(program_folder)
         qc_path = "./data/qc"
         qasm_program = qc_path + "/" + quantumProgram + ".qasm"        
         str_list = []
         str_list.append("import unittest\n")
         str_list.append("import sys\n")
-        str_list.append("sys.path.append(\""+qc_path+"\")\n")
+        # str_list.append("sys.path.append(\""+qc_path+"\")\n")
+        str_list.append("sys.path.append(\""+program_folder+"\")\n")
         str_list.append("from tools.qusbt.QuSBT.testing import execute_quantum_program\n\nclass ")
         className = quantumProgram + "Test"
         str_list.append(className)
@@ -38,6 +40,9 @@ class GenerateUnitTest():
             str_list.append(str(i))
             str_list.append(", \"")
             str_list.append(quantumProgram)
+            str_list.append("\"")
+            str_list.append(", \"")
+            str_list.append(qp_extension)
             str_list.append("\"")
             str_list.append(", ")
             str_list.append(str(times[index]))
