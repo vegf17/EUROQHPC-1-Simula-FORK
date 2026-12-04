@@ -1,7 +1,7 @@
 import math
 
 def run(qc):
-    qc.mct([1, 3], 5)  # M1
+    qc.mcx([1, 3], 5)  # M1
 
     qc.h(2)
     qc.p(math.pi / 4, 2)
@@ -15,8 +15,8 @@ def run(qc):
         control.append(6)
         for j in range(5 - i):
             control.append(j)
-        qc.mct(control, 5 - i)
-    qc.cnot(6, 0)
+        qc.mcx(control, 5 - i)
+    qc.cx(6, 0)
 
     qc.barrier([0,1,2,3,4,5])
 
@@ -26,7 +26,7 @@ def run(qc):
         control.append(7)
         for j in range(1, 5 - i):
             control.append(j)
-        qc.mct(control, 5 - i)
+        qc.mcx(control, 5 - i)
     qc.ccx(6, 7, 1)
 
     qc.barrier([0,1,2,3,4,5])
@@ -37,7 +37,7 @@ def run(qc):
         control.append(7)
         for j in range(1, 5 - i):
             control.append(j)
-        qc.mct(control, 5 - i)
+        qc.mcx(control, 5 - i)
     qc.ccx(6, 7, 1)
 
     qc.barrier([0,1,2,3,4,5])
@@ -47,8 +47,8 @@ def run(qc):
         control.append(7)
         for j in range(2, 5 - i):
             control.append(j)
-        qc.mct(control, 5 - i)
-    qc.cnot(7, 2)
+        qc.mcx(control, 5 - i)
+    qc.cx(7, 2)
 
     qc.barrier([0,1,2,3,4,5])
 
