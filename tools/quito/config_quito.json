@@ -1,0 +1,11 @@
+{
+    "ini": null,
+    "quito_configuration":{
+        "coverage_criterion": "IC",
+        "K": 5,
+        "M": 1,
+        "BUDGET": 5,
+        "confidence_level": 0.01,
+        "statistical_test": "one-sample Wilcoxon signed rank test"
+    }
+}
