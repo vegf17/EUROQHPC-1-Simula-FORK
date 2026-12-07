@@ -1,0 +1,7 @@
+.venv
+*~
+*.h5
+credentials.json
+*/qcdra/
+/data/results/
+pyproject_copy.txt

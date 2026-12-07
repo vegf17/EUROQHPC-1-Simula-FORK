@@ -10,7 +10,9 @@ from tqdm import tqdm
 from circuit_preparation import prepare_circuits
 from circuit_execution import execute_circuits, get_outputs
 
-from py4lexis.session import LexisSession
+# Need to install py4lexis later on
+# At the moment (December 7), opencode.it4i.eu is down, don't know why
+# from py4lexis.session import LexisSession
 
 
 def run(origin_qc, input_types,num_inputs, measurements, output_type, shots, environment, token, project, resource):

@@ -1,0 +1,8 @@
+README.md
+pyproject.toml
+eurohpcqi.egg-info/PKG-INFO
+eurohpcqi.egg-info/SOURCES.txt
+eurohpcqi.egg-info/dependency_links.txt
+eurohpcqi.egg-info/requires.txt
+eurohpcqi.egg-info/top_level.txt
+src/euroqhpc_1_simula_fork/__init__.py
