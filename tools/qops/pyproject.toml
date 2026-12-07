@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "QOPS"
+version = "0.0.1"
+description = "Quantum Program Testing Throught Commuting Pauli Strings"
+authors = [
+    { name = "Asmar", email = "asmar@simula.com" }
+]
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "qiskit>=1.0",
+    "qiskit-aer-gpu-cu11>=0.15.0; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "qiskit-aer>=0.15.0; sys_platform != 'linux' or platform_machine != 'x86_64'",     
+    "qiskit_ibm_runtime>=0.35",
+    "mthree",
+    "qiskit-qasm3-import>=0.6",
+    "requests==2.32.3",
+]
+
+
+[tool.setuptools.packages.find]
+# Automatically find packages inside the source tree
+where = ["."]
