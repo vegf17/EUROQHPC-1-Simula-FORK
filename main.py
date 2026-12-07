@@ -3,9 +3,11 @@ from types import SimpleNamespace
 import pandas as pd
 import pathlib
 import json
+import argparse 
+from tqdm import tqdm
 
 from qiskit import QuantumCircuit
-from tqdm import tqdm
+from qiskit_aer import AerSimulator
 
 from circuit_preparation import prepare_circuits
 from circuit_execution import execute_circuits, get_outputs
@@ -15,8 +17,17 @@ from circuit_execution import execute_circuits, get_outputs
 # from py4lexis.session import LexisSession
 
 
-import argparse 
+from sel_qpu import login_qpu
+from noise_models.noise_model_select import sel_noise_model
+from tools import tools_select
+import psv    
 
+# for the automatic generation of QOPS executor to work, the following lists need to be updated
+# NOISE_MODEL, as suggested by the name, should be update to keep track of all the noise models defined by the user (the name used, should also be the name of the file and the name of the function that retrieves the noisy simulator and the noise model in a dictionary)
+# FAKE_PROVIDERS, as suggested by the name, should be update to keep track of all the noisy backends that were created based on from qiskit_ibm_runtime.fake_provider import <fake_backend>
+# TIP for FAKE_PROVIDERS: if the name of a fake backend is FakePerth, the respective name in the noise model section in config.json should be fake_perth (essentially, for each capital letter, excluding the first one, add a '_' and then decapitalize every capital letter)
+NOISE_MODEL = ["depolarizing"]
+FAKE_PROVIDERS = ["fake_perth"]
 
 def run(origin_qc, input_types,num_inputs, measurements, output_type, shots, environment, token, project, resource):
     
