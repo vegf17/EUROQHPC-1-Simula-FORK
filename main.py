@@ -15,6 +15,9 @@ from circuit_execution import execute_circuits, get_outputs
 # from py4lexis.session import LexisSession
 
 
+import argparse 
+
+
 def run(origin_qc, input_types,num_inputs, measurements, output_type, shots, environment, token, project, resource):
     
     circuits, tests = prepare_circuits(origin_qc, input_types, num_inputs, measurements, output_type)

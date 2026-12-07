@@ -1,0 +1,328 @@
+from qiskit import QuantumCircuit
+from qiskit.transpiler import generate_preset_pass_manager
+from qiskit_aer import AerSimulator
+from qiskit.quantum_info import Statevector, SparsePauliOp, partial_trace
+from qiskit.primitives import StatevectorEstimator, BackendEstimatorV2
+from qiskit_ibm_runtime import SamplerV2, EstimatorV2, EstimatorOptions
+
+import pandas as pd
+import numpy as np
+import h5py
+import json
+import re
+from pathlib import Path
+
+import create_ps
+
+from init_state import build_init
+from sel_qpu import login_qpu
+
+from statistical_methods.stat_select import sta
+from noise_models.noise_model_select import select_noise_model, sel_noise_model
+from metrics.metrics_select import metric_sel
+
+#performs only samples of the quantum circuit
+def run_circ(environment: str, 
+             output_type: str,
+             qc:QuantumCircuit, 
+             shots:int, 
+             noise_models:str,
+             backend) -> dict:
+    result = {}
+    #get the measured qubits
+    meas_qubits = []
+    for instruction in qc.data:
+        if instruction.operation.name == 'measure':
+            for q in instruction.qubits:
+                meas_qubits.append(qc.find_bit(q).index)
+    if "Sim" in environment:
+        if "Exp" in output_type:
+            result["Exp"] = {}
+            estimator = StatevectorEstimator()
+            qc.remove_final_measurements()
+            obs = SparsePauliOp("Z"*qc.num_qubits)
+
+            job = estimator.run([(qc, obs)])
+            result["Exp"]["Sim"] = float(job.result()[0].data.evs)
+        else:
+            backend.method = "statevector"
+            pm = generate_preset_pass_manager(backend=backend, 
+                                            optimization_level=0,
+                                            seed_transpiler=42)
+            if "Prob" in output_type:
+                result["Prob"] = {}
+                isa = pm.run(qc)
+                job = backend.run(isa, shots=shots)
+                result["Prob"]["Sim"] = job.result().get_counts()
+            else:
+                qc.remove_final_measurements()
+                isa = pm.run(qc)
+                isa.save_statevector()
+                job = backend.run(isa)
+                result["Sim"] = job.result().get_statevector().data
+
+    elif "Noisy" in environment:
+        #print("Executing noisy simulation")
+        for noise_model in noise_models:
+            # backend = sel_noise_model(noise_model)
+            # noise_sim = AerSimulator.from_backend(backend=backend)
+            noise_sim = backend
+            pm = generate_preset_pass_manager(
+                optimization_level=0,
+                backend=backend,
+                seed_transpiler=42
+            )
+            result = {}
+            if "Exp" in output_type:
+                result["Exp"] = {}
+                noise_estimator = BackendEstimatorV2(backend=noise_sim)
+                qc.remove_final_measurements()
+                obs = SparsePauliOp("Z"*qc.num_qubits)
+                transpiled_qc = pm.run(qc)
+                transpiled_obs = obs.apply_layout(transpiled_qc.layout)
+
+                pub = (transpiled_qc, transpiled_obs)
+                job = noise_estimator.run([pub])
+                result["Exp"]["Noisy"] = float(job.result()[0].data.evs)
+            elif "Prob" in output_type:
+                result["Prob"] = {}
+                noise_isa = pm.run(qc)
+                job = backend.run(noise_isa, shots=shots)
+                result["Prob"]["Sim"] = job.result().get_counts()
+            else:
+                qc.remove_final_measurements()
+                noise_sim.set_options(method="density_matrix")
+                transpiled_qc = pm.run(qc)
+                transpiled_qc.save_density_matrix()
+                #print(transpiled_qc)
+                job = noise_sim.run(transpiled_qc)
+                rho = job.result().data()["density_matrix"]
+                layout = transpiled_qc.layout.final_index_layout()
+                physical_meas_qubits = [layout[i] for i in meas_qubits]
+                partial_trace_qubits = [i for i in range(backend.num_qubits) if i not in physical_meas_qubits]
+                partial_rho = partial_trace(rho, partial_trace_qubits)
+                result["Sim"] = partial_rho.data
+
+
+    else: #Real quantum computer
+        print(f"Executing on {environment}")
+        if "IBM" in environment:
+            # backend = login_qpu(environment)
+            pm = generate_preset_pass_manager(backend=backend, optimization_level=0)
+            result = {}
+            if "Exp" in output_type:
+                result["Exp"] = {}
+                qpu_estimator = EstimatorV2(mode=backend, options=EstimatorOptions(default_shots=5000))
+                obs = SparsePauliOp("Z"*qc.num_qubits)
+                transpiled_qc = pm.run(qc)
+                transpiled_obs = obs.apply_layout(transpiled_qc.layout)
+
+                pub = (transpiled_qc, transpiled_obs)
+                job = qpu_estimator.run([pub]) 
+                result["Exp"]["IBM_"+str(job.job_id())] = float(job.result()[0].data.evs)
+
+            elif "Prob" in output_type:
+                result["Prob"] = {}
+                qpu_isa = pm.run(qc)
+                qpu_sampler = SamplerV2(mode=backend)
+                job = qpu_sampler.run([qpu_isa])
+                for k,v in job.result()[0].data.items():
+                    # print(f"{k} --> {v.get_counts()}")
+                    result["Prob"]["IBM_"+str(k)+"_"+str(job.job_id())] = v.get_counts()
+                #print(job.result()[0].data.c.get_counts()) #the "c" may cause problems in the future
+                #result["Prob"]["IBM_"+str(job.job_id())] = job.result()[0].data.c.get_counts()
+            else:
+                print("The retrieval of a density matrix from a real quantum computer is yet to be implemented")
+    return result
+
+#Wrong output oracle assessment
+def woo(ps:dict,
+        ps_file_path:str, 
+        in_state:str,
+        result:dict):
+    results = {}
+    name = re.split(r'\.|/',ps_file_path)[-2]
+    results[name] = {}
+    for k,v in ps.items():
+        if in_state==k:
+            # print(f"k={k} --> {v}")
+            for k_,_ in result.items():
+                if not k_ in v.keys(): #stops on the first false
+                    results[name][k_] = "Fail"
+                    return ("Fail", results)
+                else: 
+                    results[name][k_] = "Pass"
+    return ("Pass", results)
+
+#oracle assessment
+def oracle_assessment(environment:str,
+                      output_type: str,
+                      in_state: str,
+                      shots: int, 
+                      ps_file:str, 
+                      woo_bool: bool, 
+                      stat_method: list,
+                      metric_method: list,
+                      stopatff: bool,
+                      threshold: float,
+                      result: dict) -> dict:
+    with open(ps_file, "r") as f:
+        ps = json.load(f)
+
+    #print(result)
+    results = {}
+    if "Prob" in output_type:
+        print("Oracle assessment for Prob")
+        if stopatff==False: #in this branch we run everything
+            for k in result["Prob"]:
+                if woo_bool==True:
+                    print("\tExecuting WOO")
+                    results["WOO"] = woo(ps["Prob"], ps_file, in_state, result["Prob"][k])
+                for stat in stat_method:
+                    print(f"\tExecuting {stat}")
+                    results[stat] = sta(stat, ps["Prob"], in_state, shots, result["Prob"][k], threshold)
+                for met in metric_method:
+                    print(f"\tExecuting {met}")
+                    results[met] = metric_sel(environment, output_type, met, ps["Prob"], in_state, shots, result["Prob"][k], threshold)
+        else: #in this branch we stop at the first failure
+            print("Oracle assessment for Prob")
+            for k in result["Prob"]:
+                if woo_bool==True:
+                    print("\tExecuting WOO")
+                    results["WOO"] = woo(ps["Prob"], ps_file, in_state, result["Prob"][k])
+                    if False in results["WOO"]:
+                        return results
+                for stat in stat_method:
+                    print(f"\tExecuting {stat}")
+                    results[stat] = sta(stat, ps["Prob"], in_state, shots, result["Prob"][k], threshold)
+                    if results[stat] is not None and results[stat][0]=="Fail":
+                        return results
+                for met in metric_method:
+                    print(f"\tExecuting {met}")
+                    results[met] = metric_sel(environment, output_type, met, ps["Prob"], in_state, shots, result["Prob"][k], threshold)
+                    if results[met] is not None and results[met][0]=="Fail":
+                        return results
+        return results
+    elif "State" in output_type:
+        print("Oracle assessment for State")
+        if stopatff==False: #run everything
+            for k in result:
+                #result[k] is a state
+                # print(f"Oracle assessment of {k}")
+                for met in metric_method:
+                    print(f"Executing {met}")
+                    results[met] = metric_sel(environment, output_type, met, ps["State"], in_state, shots, result[k], threshold)
+        else: #run until the first failure
+            print("Oracle assessment for State")
+            for k in result:
+                # print(f"Oracle assessment of {k}")
+                for met in metric_method:
+                    print(f"Executing {met}")
+                    results[met] = metric_sel(environment, output_type, met, ps["State"], in_state, shots, result[k], threshold)
+                    if results[met][0]=="Fail":
+                        break
+        return results
+    else:
+        print("Expectation values will soon be added")
+        results["test"] = result
+        return results
+
+
+def psv(configs:dict, env:str, backend, noise_model):
+    """
+    configs: dictionary with the configurations of config.json in tool_model folder
+    """
+    #string identifier of results storage folder
+    psv_results_folder = "./data/results/psv/"
+
+    #get quantum circuit
+    qc = QuantumCircuit.from_qasm_file(configs["input_circuit"])
+
+    #create a folder to store the results of PSV
+    if not Path(psv_results_folder).exists():
+        Path(psv_results_folder).mkdir()
+
+    #for each environment, noise model, and qpu a folder is created
+    if env!="Noisy":
+        if not Path(psv_results_folder, env, backend.name).exists():
+            Path(psv_results_folder, env, backend.name).mkdir(parents=True)
+        output_folder = f"{psv_results_folder}/{env}/{backend.name}"
+    else:
+        if not Path(psv_results_folder, env, noise_model).exists():
+            Path(psv_results_folder, env, noise_model).mkdir(parents=True)
+        output_folder = f"{psv_results_folder}/{env}/{noise_model}"
+        
+
+    for in_state in configs["input_state"]:
+        print(f"Initial state: {in_state}")
+        #buils the initial state quantum circuit
+        qc_init = build_init(in_state)
+
+        #prefix qc_init to qc
+        if len(in_state)!= qc.num_qubits:
+            raise ValueError(f"./psv.py -> psv: The number of input states {len(in_state)} is different than the number of qubits in the quantum circuit {qc.num_qubits}")
+        else:
+            qc = qc_init.compose(qc)
+
+        #print(qc)
+
+        #execute the quantum circuit and get the results
+        result_run_circ = run_circ(env, 
+                                configs["output_type"],
+                                qc, 
+                                configs["shots"],
+                                configs["noise_models"],
+                                backend)
+
+        #name of the output file
+        name_output = configs["input_circuit"].split("/")[-1].replace(".qasm",".json")
+
+        if "State" not in configs["output_type"]:
+            with open("./"+str(output_folder)+"/"+name_output, "w") as f:
+                json.dump(result_run_circ, f, indent=4)
+        else:
+            with h5py.File("./"+str(output_folder)+"/"+name_output.replace(".json",".h5"), "w") as f:
+                for k, v in result_run_circ.items():
+                    f.create_dataset(k, data=v)
+
+        if "oracle_assessment" in configs:
+            if configs["oracle_assessment"]==True:
+                if "oracle_assessment_settings" in configs:
+                    #create a program specification file if it doesn't exist
+                    if configs["program_specification"] is None or not Path(configs["program_specification"]).exists():
+                        print(f"Creating a program specification file for {configs["input_circuit"].split("/")[-1]}")
+                        create_ps.main()
+                        ps_name = configs["input_circuit"].replace(".qasm", ".json").replace("/qc/","/ps/")
+                        configs["program_specification"] = ps_name
+                        with open("config.json", "w") as f:
+                            json.dump(configs, f, indent=4)
+                    
+                    #oracle assessment
+                    print(configs["program_specification"])
+                    result = oracle_assessment(
+                        environment=env,
+                        output_type=configs["output_type"],
+                        in_state=in_state, 
+                        shots=configs["shots"],
+                        ps_file=configs["program_specification"], 
+                        woo_bool=configs["oracle_assessment_settings"]["WOO"], 
+                        stat_method=configs["oracle_assessment_settings"]["statistical_methods"],
+                        metric_method=configs["oracle_assessment_settings"]["comparison_metrics"],
+                        stopatff=configs["oracle_assessment_settings"]["stopAtFF"],
+                        threshold=configs["oracle_assessment_settings"]["threshold"],
+                        result=result_run_circ)
+
+                    for k,v in result.items():
+                        print("-----------------")
+                        print(k)
+                        print(v)
+                    print("-----------------\n\n")
+                else:
+                    raise ValueError("The key \"oracle_assessment_settings\" is not defined in \"config.json\"")
+            else: #display the results if oracle_assessment is False
+                print("Displaying the results obtained from running the quantum test")
+                print(result_run_circ)
+        else: #display the results if oracle_assessment is not present in config.json
+            print("Displaying the results obtained from running the quantum test")
+            print(result_run_circ)
+            

@@ -5,3 +5,4 @@ credentials.json
 */qcdra/
 /data/results/
 pyproject_copy.txt
+.DS_Store
