@@ -21,6 +21,63 @@ from statistical_methods.stat_select import sta
 from noise_models.noise_model_select import select_noise_model, sel_noise_model
 from metrics.metrics_select import metric_sel
 
+from circuit_preparation import addMeasurements
+
+
+###FROM ENAUT###
+# def run_enaut(args,
+#              config
+#              environment, 
+#              backend, 
+#              noise_model=None, 
+#              noise_model_dict=None):
+
+#     circuits, tests = prepare_circuits(origin_qc, input_types, num_inputs, measurements, output_type)
+#     outputs = execute_circuits(circuits, shots, environment, output_type, backend)
+#     if environment == 'Sim':
+#         results = get_outputs(circuits, outputs, output_type)
+#     else:
+#         results = outputs
+
+
+#     return results, tests
+
+# def run_aux(args, files, config, env, backend, noise_model=None, noise_model_dict=None):
+
+#     for origin_file in tqdm(files, desc="Executing .qasm files "):
+#         origin_qc = QuantumCircuit.from_qasm_file(origin_file)
+#         if config.verbose:
+#             # print(" --------------------------------------------------------------------")
+#             print(f" Executing {origin_file} ")
+#             print("--------------------------------------------------------------------")
+#         results, tests = run_enaut(args,
+#                                   origin_qc, 
+#                                   config.input_types, 
+#                                   config.num_inputs, 
+#                                   config.measurements, 
+#                                   config.output_type, 
+#                                   config.shots, 
+#                                   env,
+#                                   backend, 
+#                                   noise_model, 
+#                                   noise_model_dict)
+
+#         if config.verbose:
+#             print("--------------------------------------------------------------------")
+#             print(f"TC used in execution: ")
+#             print(tests)
+#             print("--------------------------------------------------------------------")
+#             print(f"Results obtained from execution: ")
+#             print(results)
+#             print("--------------------------------------------------------------------")
+#             print()
+#         if config.save:
+#             save_results(results, tests, config.results_path, origin_file)
+###FROM ENAUT###
+
+
+
+
 #performs only samples of the quantum circuit
 def run_circ(environment: str, 
              output_type: str,
@@ -29,12 +86,6 @@ def run_circ(environment: str,
              noise_models:str,
              backend) -> dict:
     result = {}
-    #get the measured qubits
-    meas_qubits = []
-    for instruction in qc.data:
-        if instruction.operation.name == 'measure':
-            for q in instruction.qubits:
-                meas_qubits.append(qc.find_bit(q).index)
     if "Sim" in environment:
         if "Exp" in output_type:
             result["Exp"] = {}
@@ -43,7 +94,7 @@ def run_circ(environment: str,
             obs = SparsePauliOp("Z"*qc.num_qubits)
 
             job = estimator.run([(qc, obs)])
-            result["Exp"]["Sim"] = float(job.result()[0].data.evs)
+            result["Exp"] = float(job.result()[0].data.evs)
         else:
             backend.method = "statevector"
             pm = generate_preset_pass_manager(backend=backend, 
@@ -53,15 +104,21 @@ def run_circ(environment: str,
                 result["Prob"] = {}
                 isa = pm.run(qc)
                 job = backend.run(isa, shots=shots)
-                result["Prob"]["Sim"] = job.result().get_counts()
-            else:
+                result["Prob"] = job.result().get_counts()
+            else: #the output type is State
                 qc.remove_final_measurements()
                 isa = pm.run(qc)
                 isa.save_statevector()
                 job = backend.run(isa)
-                result["Sim"] = job.result().get_statevector().data
+                result["State"] = job.result().get_statevector().data
 
     elif "Noisy" in environment:
+        #get the measured qubits
+        meas_qubits = []
+        for instruction in qc.data:
+            if instruction.operation.name == 'measure':
+                for q in instruction.qubits:
+                    meas_qubits.append(qc.find_bit(q).index)
         #print("Executing noisy simulation")
         for noise_model in noise_models:
             # backend = sel_noise_model(noise_model)
@@ -139,15 +196,18 @@ def run_circ(environment: str,
 def woo(ps:dict,
         ps_file_path:str, 
         in_state:str,
-        result:dict):
+        result:dict,
+        meas_basis:str):
     results = {}
     name = re.split(r'\.|/',ps_file_path)[-2]
     results[name] = {}
+    # print(result)
     for k,v in ps.items():
         if in_state==k:
+            # print(f"k={k} --> {v[meas_basis].keys()}")
             # print(f"k={k} --> {v}")
-            for k_,_ in result.items():
-                if not k_ in v.keys(): #stops on the first false
+            for k_, _ in result.items():
+                if not k_ in v[meas_basis].keys(): #stops on the first false
                     results[name][k_] = "Fail"
                     return ("Fail", results)
                 else: 
@@ -165,65 +225,63 @@ def oracle_assessment(environment:str,
                       metric_method: list,
                       stopatff: bool,
                       threshold: float,
-                      result: dict) -> dict:
+                      result: dict,
+                      meas_basis: str) -> dict:
     with open(ps_file, "r") as f:
         ps = json.load(f)
 
-    #print(result)
     results = {}
     if "Prob" in output_type:
-        print("Oracle assessment for Prob")
+        print("====Oracle assessment for Prob")
         if stopatff==False: #in this branch we run everything
-            for k in result["Prob"]:
-                if woo_bool==True:
-                    print("\tExecuting WOO")
-                    results["WOO"] = woo(ps["Prob"], ps_file, in_state, result["Prob"][k])
-                for stat in stat_method:
-                    print(f"\tExecuting {stat}")
-                    results[stat] = sta(stat, ps["Prob"], in_state, shots, result["Prob"][k], threshold)
-                for met in metric_method:
-                    print(f"\tExecuting {met}")
-                    results[met] = metric_sel(environment, output_type, met, ps["Prob"], in_state, shots, result["Prob"][k], threshold)
+            if woo_bool==True:
+                print("\tExecuting WOO")
+                results["WOO"] = woo(ps["Prob"], ps_file, in_state, result["Prob"], meas_basis)
+            for stat in stat_method:
+                print(f"\tExecuting {stat}")
+                results[stat] = sta(stat, ps["Prob"], in_state, shots, result["Prob"], threshold, meas_basis)
+            for met in metric_method:
+                print(f"\tExecuting {met}")
+                results[met] = metric_sel(environment, output_type, met, ps["Prob"], in_state, shots, result["Prob"], threshold, meas_basis)
         else: #in this branch we stop at the first failure
-            print("Oracle assessment for Prob")
-            for k in result["Prob"]:
-                if woo_bool==True:
-                    print("\tExecuting WOO")
-                    results["WOO"] = woo(ps["Prob"], ps_file, in_state, result["Prob"][k])
-                    if False in results["WOO"]:
-                        return results
-                for stat in stat_method:
-                    print(f"\tExecuting {stat}")
-                    results[stat] = sta(stat, ps["Prob"], in_state, shots, result["Prob"][k], threshold)
-                    if results[stat] is not None and results[stat][0]=="Fail":
-                        return results
-                for met in metric_method:
-                    print(f"\tExecuting {met}")
-                    results[met] = metric_sel(environment, output_type, met, ps["Prob"], in_state, shots, result["Prob"][k], threshold)
-                    if results[met] is not None and results[met][0]=="Fail":
-                        return results
+            print("====Oracle assessment for Prob")
+            if woo_bool==True:
+                print("\tExecuting WOO")
+                results["WOO"] = woo(ps["Prob"], ps_file, in_state, result["Prob"], meas_basis)
+                if False in results["WOO"]:
+                    return results
+            for stat in stat_method:
+                print(f"\tExecuting {stat}")
+                results[stat] = sta(stat, ps["Prob"], in_state, shots, result["Prob"], threshold, meas_basis)
+                if results[stat] is not None and results[stat][0]=="Fail":
+                    return results
+            for met in metric_method:
+                print(f"\tExecuting {met}")
+                results[met] = metric_sel(environment, output_type, met, ps["Prob"], in_state, shots, result["Prob"][k], threshold, meas_basis)
+                if results[met] is not None and results[met][0]=="Fail":
+                    return results
         return results
     elif "State" in output_type:
-        print("Oracle assessment for State")
+        print("====Oracle assessment for State")
         if stopatff==False: #run everything
             for k in result:
                 #result[k] is a state
                 # print(f"Oracle assessment of {k}")
                 for met in metric_method:
                     print(f"Executing {met}")
-                    results[met] = metric_sel(environment, output_type, met, ps["State"], in_state, shots, result[k], threshold)
+                    results[met] = metric_sel(environment, output_type, met, ps["State"], in_state, shots, result[k], threshold, meas_basis)
         else: #run until the first failure
-            print("Oracle assessment for State")
+            print("====Oracle assessment for State")
             for k in result:
                 # print(f"Oracle assessment of {k}")
                 for met in metric_method:
                     print(f"Executing {met}")
-                    results[met] = metric_sel(environment, output_type, met, ps["State"], in_state, shots, result[k], threshold)
+                    results[met] = metric_sel(environment, output_type, met, ps["State"], in_state, shots, result[k], threshold, meas_basis)
                     if results[met][0]=="Fail":
                         break
         return results
     else:
-        print("Expectation values will soon be added")
+        print("====Oracle assessment with expectation values will soon be added")
         results["test"] = result
         return results
 
@@ -234,14 +292,9 @@ def psv(configs:dict, env:str, backend, noise_model):
     """
     #string identifier of results storage folder
     psv_results_folder = "./data/results/psv/"
-
-    #get quantum circuit
-    qc = QuantumCircuit.from_qasm_file(configs["input_circuit"])
-
     #create a folder to store the results of PSV
     if not Path(psv_results_folder).exists():
         Path(psv_results_folder).mkdir()
-
     #for each environment, noise model, and qpu a folder is created
     if env!="Noisy":
         if not Path(psv_results_folder, env, backend.name).exists():
@@ -252,27 +305,94 @@ def psv(configs:dict, env:str, backend, noise_model):
             Path(psv_results_folder, env, noise_model).mkdir(parents=True)
         output_folder = f"{psv_results_folder}/{env}/{noise_model}"
         
+    #get quantum circuit
+    # print(configs["input_circuit"])
+    qc_og = QuantumCircuit.from_qasm_file(configs["input_circuit"])
+    qc_og.remove_final_measurements()
 
-    for in_state in configs["input_state"]:
-        print(f"Initial state: {in_state}")
-        #buils the initial state quantum circuit
-        qc_init = build_init(in_state)
+    result_run_circ = {}
+    # if "input_states" are given, and it is not an empty list, then they have precedence over "input_types"
+    if "input_state" in configs and configs["input_state"]:
+        for in_state in configs["input_state"]:
+            print(f"==Initial state: {in_state}")
+            result_run_circ[in_state] = {}
+            for meas_basis in configs["measurements"]:
+                print(f"===Measurement basis: {meas_basis}")  
+                #creates a copy of the original quantum circuit
+                qc=qc_og.copy()
+                #buils the initial state quantum circuit
+                qc_init = build_init(in_state)
 
-        #prefix qc_init to qc
-        if len(in_state)!= qc.num_qubits:
-            raise ValueError(f"./psv.py -> psv: The number of input states {len(in_state)} is different than the number of qubits in the quantum circuit {qc.num_qubits}")
-        else:
-            qc = qc_init.compose(qc)
 
-        #print(qc)
+                #prefix qc_init to qc
+                if len(in_state)!= qc.num_qubits:
+                    raise ValueError(f"./psv.py -> psv: The number of input states {len(in_state)} is different than the number of qubits in the quantum circuit {qc.num_qubits}")
+                else:
+                    qc = qc_init.compose(qc)
 
-        #execute the quantum circuit and get the results
-        result_run_circ = run_circ(env, 
-                                configs["output_type"],
-                                qc, 
-                                configs["shots"],
-                                configs["noise_models"],
-                                backend)
+                # print("BEFORE ADDING MEASUREMENT")
+                # print(qc)
+                # print()
+
+                #applies the necessary changes to perform measurements in the X and Y basis, whenever needed
+                qc_meas = addMeasurements(qc, meas_basis, configs["output_type"])
+
+                # print("AFTER ADDING MEASUREMENT")
+                # print(qc_meas)
+                # print()
+
+                #execute the quantum circuit and get the results
+                result_run_circ[in_state][meas_basis] = run_circ(env, 
+                                        configs["output_type"],
+                                        qc_meas, 
+                                        configs["shots"],
+                                        configs["noise_models"],
+                                        backend)
+
+                #perform oracle assessment
+                if "oracle_assessment" in configs:
+                    if configs["oracle_assessment"]==True:
+                        if "oracle_assessment_settings" in configs:
+                            #create a program specification file if it doesn't exist
+                            if configs["oracle_assessment_settings"]["program_specification"] is None or not Path(configs["oracle_assessment_settings"]["program_specification"]).exists():
+                                print(f"Creating a program specification file for {configs["input_circuit"].split("/")[-1]}")
+                                create_ps.main()
+                                # ps_name = configs["input_circuit"].replace(".qasm", ".json").replace("/qc/","/ps/")
+                                qc_name = configs["input_circuit"].split("/")[-1].replace(".qasm", ".json")
+                                ps_name = "./data/ps/" + qc_name
+                                configs["oracle_assessment_settings"]["program_specification"] = ps_name
+                                with open("config.json", "w") as f:
+                                    json.dump(configs, f, indent=4)
+                            
+                            #oracle assessment
+                            # print(configs["oracle_assessment_settings"]["program_specification"])
+                            result = oracle_assessment(
+                                environment=env,
+                                output_type=configs["output_type"],
+                                in_state=in_state, 
+                                shots=configs["shots"],
+                                ps_file=configs["oracle_assessment_settings"]["program_specification"], 
+                                woo_bool=configs["oracle_assessment_settings"]["WOO"], 
+                                stat_method=configs["oracle_assessment_settings"]["statistical_methods"],
+                                metric_method=configs["oracle_assessment_settings"]["comparison_metrics"],
+                                stopatff=configs["oracle_assessment_settings"]["stopAtFF"],
+                                threshold=configs["oracle_assessment_settings"]["threshold"],
+                                result=result_run_circ[in_state][meas_basis],
+                                meas_basis=meas_basis)
+
+                            for k,v in result.items():
+                                print("-----------------")
+                                print(k)
+                                print(v)
+                            print("-----------------\n\n")
+                        else:
+                            raise ValueError("The key \"oracle_assessment_settings\" is not defined in \"config.json\"")
+                    else: #display the results if oracle_assessment is False
+                        print("Displaying the results obtained from running the quantum test")
+                        print(result_run_circ)
+                else: #display the results if oracle_assessment is not present in config.json
+                    print("Displaying the results obtained from running the quantum test")
+                    print(result_run_circ)
 
         #name of the output file
         name_output = configs["input_circuit"].split("/")[-1].replace(".qasm",".json")
@@ -283,46 +403,12 @@ def psv(configs:dict, env:str, backend, noise_model):
         else:
             with h5py.File("./"+str(output_folder)+"/"+name_output.replace(".json",".h5"), "w") as f:
                 for k, v in result_run_circ.items():
-                    f.create_dataset(k, data=v)
-
-        if "oracle_assessment" in configs:
-            if configs["oracle_assessment"]==True:
-                if "oracle_assessment_settings" in configs:
-                    #create a program specification file if it doesn't exist
-                    if configs["program_specification"] is None or not Path(configs["program_specification"]).exists():
-                        print(f"Creating a program specification file for {configs["input_circuit"].split("/")[-1]}")
-                        create_ps.main()
-                        ps_name = configs["input_circuit"].replace(".qasm", ".json").replace("/qc/","/ps/")
-                        configs["program_specification"] = ps_name
-                        with open("config.json", "w") as f:
-                            json.dump(configs, f, indent=4)
-                    
-                    #oracle assessment
-                    print(configs["program_specification"])
-                    result = oracle_assessment(
-                        environment=env,
-                        output_type=configs["output_type"],
-                        in_state=in_state, 
-                        shots=configs["shots"],
-                        ps_file=configs["program_specification"], 
-                        woo_bool=configs["oracle_assessment_settings"]["WOO"], 
-                        stat_method=configs["oracle_assessment_settings"]["statistical_methods"],
-                        metric_method=configs["oracle_assessment_settings"]["comparison_metrics"],
-                        stopatff=configs["oracle_assessment_settings"]["stopAtFF"],
-                        threshold=configs["oracle_assessment_settings"]["threshold"],
-                        result=result_run_circ)
-
-                    for k,v in result.items():
-                        print("-----------------")
-                        print(k)
-                        print(v)
-                    print("-----------------\n\n")
-                else:
-                    raise ValueError("The key \"oracle_assessment_settings\" is not defined in \"config.json\"")
-            else: #display the results if oracle_assessment is False
-                print("Displaying the results obtained from running the quantum test")
-                print(result_run_circ)
-        else: #display the results if oracle_assessment is not present in config.json
-            print("Displaying the results obtained from running the quantum test")
-            print(result_run_circ)
-            
+                    # print(f"{k} -> {v}")
+                    for k_, v_ in v.items():
+                        # print(f"\t{k_} -> {v_["State"]}")
+                        f.create_dataset(k+":"+k_, data=v_["State"])
+    
+    #if "input_states" is not given or it is empty, then we execute the logic of Eñaut
+    else:
+            pass
+        

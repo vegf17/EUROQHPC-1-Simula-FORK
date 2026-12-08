@@ -40,5 +40,12 @@ def login_qpu(qpu:str):
     
     elif qpu=="VLQ":
         pass
+        # if config.environment == 'VLQ':
+        #     config.output_type = 'Prob'
+        #     # Authentication
+        #     lexis_session = LexisSession()
+        #     token = lexis_session.get_access_token()
+        # else:
+        #     token = None
     else:
         print(f"No credentials for {qpu}")

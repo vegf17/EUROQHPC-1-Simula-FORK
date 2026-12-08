@@ -19,12 +19,13 @@ def metric_sel(
         in_state: str,
         shots: int,
         result: dict,
-        threshold: float
+        threshold: float,
+        meas_basis:str
 ):
     if "Prob" in output_type:
-        return metric_dist(met, ps, in_state, shots, result, threshold)
+        return metric_dist(met, ps, in_state, shots, result, threshold, meas_basis)
     elif "State" in output_type:
-        return metric_state(env, met, ps, in_state, shots, result, threshold)
+        return metric_state(env, met, ps, in_state, shots, result, threshold, meas_basis)
     else:
         print("\t\tExpectation values not yet considered")
 
@@ -35,7 +36,8 @@ def metric_dist(
         in_state: str,
         shots: int,
         result: dict,
-        threshold: float
+        threshold: float,
+        meas_basis:str
 ):
     #we need to pick the correct probability distribution from the program specification
     #furthermore, we also need to verify that the keys in the source of truth are in the observed data, and vice-versa
@@ -43,7 +45,7 @@ def metric_dist(
     #create a probability distribution from the counts
     #furthermore, check if all the keys in obs are also in ps; if not, add the key to ps with probability 0
     obs_dist = {}
-    ps_in_st = ps[in_state].copy()
+    ps_in_st = ps[in_state][meas_basis].copy()
     for k in result:
         obs_dist[k] = result[k]/shots
         if k not in ps_in_st.keys():
@@ -81,7 +83,8 @@ def metric_state(
         in_state: str,
         shots: int,
         result: dict,
-        threshold: float
+        threshold: float,
+        meas_basis:str
 ):
     if "TRACE" in met:
         if "Sim" in environment:
@@ -90,20 +93,21 @@ def metric_state(
         else:
             with h5py.File(ps, "r") as f:
                 for k in f.keys():
-                    if k==in_state:
+                    if k==(in_state+"-"+meas_basis):
                         truth_state = f[k][()] #returns a numpy array
-            tr = trace_distance(truth_state, result)
-            tr_met = {}
-            tr_met["trace_dist"] = tr
-            if tr<threshold:
-                return ("Pass", f"The Trace distance is bellow the defined threshold value", tr_met)
-            else:
-                return ("Fail", f"The Trace distance is above the defined threshold value", tr_met)
+                        tr = trace_distance(truth_state, result)
+                        tr_met = {}
+                        tr_met["trace_dist"] = tr
+                        if tr<threshold:
+                            return ("Pass", f"The Trace distance is bellow the defined threshold value", tr_met)
+                        else:
+                            return ("Fail", f"The Trace distance is above the defined threshold value", tr_met)
+                return(None, f"Unable to calculate the trace distance", {})
     elif "FIDELITY" in met:
             with h5py.File(ps, "r") as f:
                 for k in f.keys():
-                    #print(f"{k}, {in_state} --> {k==in_state}")
-                    if k==in_state:
+                    # print(f"{k}, {(in_state+"-"+meas_basis)} --> {k==(in_state+"-"+meas_basis)}")
+                    if k==(in_state+"-"+meas_basis):
                         truth_state = f[k][()] #returns a numpy array
                         fid = fidelity(truth_state, result)
                         fid_dict = {}
@@ -112,8 +116,7 @@ def metric_state(
                             return ("Pass", f"The Fidelity is bellow the defined threshold value", fid_dict)
                         else:
                             return ("Fail", f"The Fidelity is above the defined threshold value", fid_dict)
-                    else:
-                        return ("Fail", f"Didn't find the initial state {in_state}", {})
+                return(None, f"Unable to calculate the fidelity", {})
         
     else:
         print(f"\t\tThe metric {met} is either not defined or not suitable for States")

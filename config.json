@@ -1,18 +1,47 @@
 {
-    "input_types": ["C", "Q"],
+    "input_types": [
+        "C",
+        "Q"
+    ],
     "num_inputs": 4,
-    "measurements": ["X", "Y", "Z"],
-
+    "measurements": [
+        "X",
+        "Y",
+        "Z"
+    ],
     "output_type": "Prob",
     "shots": 1024,
-    "environment": "Sim",
-
+    "environment": [
+        "Sim"
+    ],
+    "noise_models": [
+        "depolarizing",
+        "fake_perth"
+    ],
     "save": true,
     "verbose": true,
-
+    "input_state": [
+        "00"
+    ],
+    "input_circuit": "data/qc/ent.qasm",
     "results_path": "data/results",
-    "origin_path": "data/example_qc",
-
-    "PROJECT": "PROJECT id",
-    "RESOURCE": "RESOURCE id"
+    "oracle_assessment": true,
+    "oracle_assessment_settings": {
+        "program_specification": "./data/ps/ent.json",
+        "stopAtFF": false,
+        "threshold": 0.05,
+        "WOO": true,
+        "statistical_methods": [
+            "BIN",
+            "MULT",
+            "CHI-SQ",
+            "G-TEST"
+        ],
+        "comparison_metrics": [
+            "TRACE",
+            "FIDELITY",
+            "HELLINGER",
+            "JENSEN-SHANNON"
+        ]
+    }
 }

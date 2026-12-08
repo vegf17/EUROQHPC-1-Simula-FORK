@@ -1,0 +1,86 @@
+from pathlib import Path
+
+from tools.quito import wrapper_quito
+from tools.qucat import wrapper_qucat
+from tools.qusbt import wrapper_qusbt
+from tools.qops import wrapper_qops
+from noise_models.noise_model_select import sel_noise_model
+
+
+def path_result_folder(tool:str, env:str, backend:str, noise_model:str):
+    tool_results_folder = f"./data/results/{tool}"
+    #for each environment, noise model, and qpu a folder is created
+    if env!="Noisy":
+        if not Path(tool_results_folder, env, backend.name).exists():
+            Path(tool_results_folder, env, backend.name).mkdir(parents=True)
+        output_folder = f"{tool_results_folder}/{env}/{backend.name}"
+    else:
+        if not Path(tool_results_folder, env, noise_model).exists():
+            Path(tool_results_folder, env, noise_model).mkdir(parents=True)
+        output_folder = f"{tool_results_folder}/{env}/{noise_model}"
+    return output_folder
+
+
+def select_tool(args, configs:dict, env:str, backend:str, noise_model, noise_model_dict=None):
+    """
+    tools: list that contains all the tools selected by the user
+    configs: generic configurations present in config.json in the tool_model folder
+    """
+    print()
+    if args.quito or args.a:
+        output_folder = path_result_folder("quito", env, backend, noise_model)
+        print("Executing Quito")
+        wrapper_quito.exec_quito(
+            input_circuit_path=configs["input_circuit"],
+            ps_path=configs["program_specification"],
+            output_path=configs["output"],
+            backend=backend,
+            env=env,
+            output_folder = output_folder
+        )
+        # print("########################################################")
+        print()
+
+    if args.qucat or args.a:
+        output_folder = path_result_folder("qucat", env, backend, noise_model)
+        print("Executing QuCat")
+        wrapper_qucat.exec_qucat(
+            input_circuit_path=configs["input_circuit"],
+            ps_path=configs["program_specification"],
+            backend=backend,
+            env=env,
+            output_folder=output_folder
+        )
+        # print("########################################################")
+        print()
+
+    if args.qusbt or args.a:
+        output_folder = path_result_folder("qusbt", env, backend, noise_model)
+        print("Executing QuSBT")
+        wrapper_qusbt.exec_qusbt(
+            input_circuit_path=configs["input_circuit"],
+            ps_path=configs["program_specification"],
+            backend=backend,
+            env=env,
+            output_folder=output_folder
+        )
+        # print("########################################################")
+        print()
+
+    if args.qops or args.a:
+        output_folder = path_result_folder("qops", env, backend, noise_model)
+        print("Executing QOPS")
+        wrapper_qops.exec_qops(
+            input_circuit_path=configs["input_circuit"],
+            ps_path=configs["program_specification"],
+            output=configs["output"],
+            threshold=configs["oracle_assessment_settings"]["threshold"],
+            backend=backend,
+            env=env,
+            noise_model=noise_model,
+            output_folder=output_folder,
+            noise_model_dict=noise_model_dict
+        )
+        # print("################################################################################################################")
+        print()
+        

@@ -41,29 +41,50 @@ def generate_ps(qc_file:str, ps:str, environment:str, noise_models:list[str]):
     for i in range(0, 2**num_qubits):
         init_states.append(np.binary_repr(i,width=num_qubits)) 
 
+    meas_basis = ["Z", "X", "Y"]
+
     if "Sim" in environment:
         results["Prob"] = {}
         results["Exp"] = {}
         results["State"] = qc_h5
         with h5py.File(qc_h5, "w") as f:
             for st in init_states:
-                #big-endian changes for IBM
-                #-----------------------
-                # state_result = Statevector.from_label(str(st)[::-1]).evolve(qc)
-                # probabilities = state_result.probabilities_dict(qargs=meas_qubits[::-1])
-                #-----------------------
-                #little-endian 
-                #-----------------------
-                state_result = Statevector.from_label(str(st)).evolve(qc)
-                probabilities = state_result.probabilities_dict(qargs=meas_qubits)
-                #-----------------------
-                results["Prob"][st] = {outcome: float(prob) for outcome, prob in probabilities.items() if prob > 1e-12}
-                
-                f.create_dataset(str(st), data=state_result.data)
-                
-                exp = state_result.expectation_value(SparsePauliOp("Z"*num_qubits))
-                results["Exp"][st] = float(exp.real)
-
+                results["Prob"][st] = {}
+                results["Exp"][st] = {}
+                # print(st)
+                for meas in meas_basis:
+                    # print(f"\t{meas}")
+                    qc_meas = qc.copy()
+                    # print("BEFORE ADDING MEASUREMENT")
+                    # print(qc_meas)
+                    # print()
+                    if meas=="X":
+                        for q in meas_qubits:
+                            qc_meas.h(q)
+                    elif meas=="Y":
+                        for q in meas_qubits:
+                            qc_meas.sdg(q)
+                            qc_meas.h(q)
+                    # print("AFTER ADDING MEASUREMENT")
+                    # print(qc_meas)
+                    # print()
+                    #big-endian changes for IBM
+                    #-----------------------
+                    # state_result = Statevector.from_label(str(st)[::-1]).evolve(qc_meas)
+                    # probabilities = state_result.probabilities_dict(qargs=meas_qubits[::-1])
+                    #-----------------------
+                    #little-endian 
+                    #-----------------------
+                    state_result = Statevector.from_label(str(st)).evolve(qc_meas)
+                    probabilities = state_result.probabilities_dict(qargs=meas_qubits)
+                    #-----------------------
+                    results["Prob"][st][meas] = {outcome: float(prob) for outcome, prob in probabilities.items() if prob > 1e-12}
+                    
+                    f.create_dataset(str(st)+"-"+meas, data=state_result.data)
+                    
+                    exp = state_result.expectation_value(SparsePauliOp("Z"*num_qubits))
+                    results["Exp"][st][meas] = float(exp.real)
+                        
         #write the ps_file
         with open(Path(ps), "w") as f:
             json.dump(results, f, indent=4)
@@ -71,84 +92,85 @@ def generate_ps(qc_file:str, ps:str, environment:str, noise_models:list[str]):
         print(f"Created PS for {ps}")
 
     elif "Noisy" in environment:
-        for noise_model in noise_models:
-            qc_name_noise = qc_name.replace(".qasm","")+f"_{noise_model}"
-            qc_h5_noise = "./data/ps/hdf5/"+qc_name_noise+".h5"
-            ps_noisy = str(ps).replace(".json", f"_{noise_model}.json")
+        pass
+        # for noise_model in noise_models:
+        #     qc_name_noise = qc_name.replace(".qasm","")+f"_{noise_model}"
+        #     qc_h5_noise = "./data/ps/hdf5/"+qc_name_noise+".h5"
+        #     ps_noisy = str(ps).replace(".json", f"_{noise_model}.json")
 
-            results = {}
-            results["Prob"] = {}
-            results["Exp"] = {}
-            results["State"] = qc_h5_noise
+        #     results = {}
+        #     results["Prob"] = {}
+        #     results["Exp"] = {}
+        #     results["State"] = qc_h5_noise
 
-            backend = sel_noise_model(noise_model)
+        #     backend = sel_noise_model(noise_model)
 
-            # Create simulator and pass manager once per noise model
-            noise_sim = AerSimulator.from_backend(backend=backend, method="density_matrix")
+        #     # Create simulator and pass manager once per noise model
+        #     noise_sim = AerSimulator.from_backend(backend=backend, method="density_matrix")
 
-            pm = generate_preset_pass_manager(optimization_level=0, backend=backend, seed_transpiler=42)
+        #     pm = generate_preset_pass_manager(optimization_level=0, backend=backend, seed_transpiler=42)
 
-            with h5py.File(qc_h5_noise, "w") as f:
-                for st in init_states:
-                    # Initialize state
-                    #big-endian changes for IBM
-                    #-----------------------
-                    # init_state = Statevector.from_label(str(st)[::-1])
-                    # init_state_qc = QuantumCircuit(qc.num_qubits, qc.num_clbits)
-                    #-----------------------
-                    #little-endian
-                    #-----------------------
-                    init_state = Statevector.from_label(str(st))
-                    init_state_qc = QuantumCircuit(qc.num_qubits, qc.num_clbits)
-                    #-----------------------
+        #     with h5py.File(qc_h5_noise, "w") as f:
+        #         for st in init_states:
+        #             # Initialize state
+        #             #big-endian changes for IBM
+        #             #-----------------------
+        #             # init_state = Statevector.from_label(str(st)[::-1])
+        #             # init_state_qc = QuantumCircuit(qc.num_qubits, qc.num_clbits)
+        #             #-----------------------
+        #             #little-endian
+        #             #-----------------------
+        #             init_state = Statevector.from_label(str(st))
+        #             init_state_qc = QuantumCircuit(qc.num_qubits, qc.num_clbits)
+        #             #-----------------------
 
-                    init_state_qc.initialize(init_state, range(qc.num_qubits))
+        #             init_state_qc.initialize(init_state, range(qc.num_qubits))
 
-                    # Append original quantum program
-                    init_state_qc.compose(qc, inplace=True)
+        #             # Append original quantum program
+        #             init_state_qc.compose(qc, inplace=True)
 
-                    # Transpile
-                    transpiled_qc = pm.run(init_state_qc)
+        #             # Transpile
+        #             transpiled_qc = pm.run(init_state_qc)
 
-                    # Save density matrix
-                    # it takes into account the noise from preparing the initial state and executing the quantum program
-                    # the readout noise is not taken into consideration here
-                    transpiled_qc.save_density_matrix()
+        #             # Save density matrix
+        #             # it takes into account the noise from preparing the initial state and executing the quantum program
+        #             # the readout noise is not taken into consideration here
+        #             transpiled_qc.save_density_matrix()
 
-                    # Run noisy simulation
-                    noisy_results = noise_sim.run(transpiled_qc).result()
-                    rho = noisy_results.data(0)["density_matrix"]
+        #             # Run noisy simulation
+        #             noisy_results = noise_sim.run(transpiled_qc).result()
+        #             rho = noisy_results.data(0)["density_matrix"]
 
-                    # Account for the qubit mapping after transpilation
-                    if transpiled_qc.layout is not None:
-                        layout = transpiled_qc.layout.final_index_layout()
-                    else:
-                        layout = list(range(qc.num_qubits))
+        #             # Account for the qubit mapping after transpilation
+        #             if transpiled_qc.layout is not None:
+        #                 layout = transpiled_qc.layout.final_index_layout()
+        #             else:
+        #                 layout = list(range(qc.num_qubits))
 
-                    physical_meas_qubits = [layout[i] for i in meas_qubits]
+        #             physical_meas_qubits = [layout[i] for i in meas_qubits]
 
-                    # Extract probabilities of measured qubits
-                    probabilities = rho.probabilities_dict(
-                        qargs=physical_meas_qubits[::-1] #the output bit strings follow the order in meas_qubits
-                    )
+        #             # Extract probabilities of measured qubits
+        #             probabilities = rho.probabilities_dict(
+        #                 qargs=physical_meas_qubits[::-1] #the output bit strings follow the order in meas_qubits
+        #             )
 
-                    results["Prob"][st] = {outcome: float(prob) for outcome, prob in probabilities.items() if prob > 1e-12}
+        #             results["Prob"][st] = {outcome: float(prob) for outcome, prob in probabilities.items() if prob > 1e-12}
                     
 
-                    partial_trace_qubits = [i for i in range(backend.num_qubits) if i not in layout]
-                    part_tr = partial_trace(rho,partial_trace_qubits)
-                    f.create_dataset(str(st), data=part_tr.data)
+        #             partial_trace_qubits = [i for i in range(backend.num_qubits) if i not in layout]
+        #             part_tr = partial_trace(rho,partial_trace_qubits)
+        #             f.create_dataset(str(st), data=part_tr.data)
 
-                    obs = SparsePauliOp("Z"*num_qubits)
-                    exp = rho.expectation_value(obs, qargs=layout)
-                    results["Exp"][st] = float(exp.real)
+        #             obs = SparsePauliOp("Z"*num_qubits)
+        #             exp = rho.expectation_value(obs, qargs=layout)
+        #             results["Exp"][st] = float(exp.real)
 
 
-            # Write noisy program specification
-            with open(Path(ps_noisy), "w") as f:
-                json.dump(results, f, indent=4)
+        #     # Write noisy program specification
+        #     with open(Path(ps_noisy), "w") as f:
+        #         json.dump(results, f, indent=4)
 
-            print(f"Created PS for {ps_noisy}")
+        #     print(f"Created PS for {ps_noisy}")
 
 
 
@@ -161,7 +183,8 @@ def main():
         configs = json.load(f)
 
     #create specification files for a quantum circuit for all possible inputs
-    ps_name = configs["input_circuit"].replace(".qasm", ".json").replace("/qc/","/ps/")
+    qc_name = configs["input_circuit"].split("/")[-1].replace(".qasm", ".json")
+    ps_name = "./data/ps/" + qc_name
     generate_ps(configs["input_circuit"], 
                 ps_name, 
                 configs["environment"],

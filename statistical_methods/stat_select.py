@@ -7,17 +7,20 @@ def sta(stat: str,
         in_state:str,
         shots:int,
         result:dict,
-        threshold:float
+        threshold:float,
+        meas_basis:str
 ):
     if "BIN" in stat:
         if len(result.values())==2:
             for k,v in ps.items():
                 # n_qubits = len(in_state)
                 # truth_value = ("0"*n_qubits)
-                #print(result)
-                truth_value = list(ps[in_state].keys())[0]
+                # print(result)
+                # print(ps[in_state][meas_basis])
+                truth_value = list(ps[in_state][meas_basis].keys())[0]
+                # truth_value = list(result.keys())[0]
                 if in_state==k:
-                    bin_result = bin_test(shots, result[truth_value], ps[in_state][truth_value])
+                    bin_result = bin_test(shots, result[truth_value], ps[in_state][meas_basis][truth_value])
                     break 
             bin_result_dict = {}
             bin_result_dict["statistic"] = bin_result.statistic
@@ -33,7 +36,7 @@ def sta(stat: str,
     if "MULT" in stat:
         for k,v in ps.items():
             if in_state==k:
-                mult_result = mult_test(shots, ps[in_state], result)
+                mult_result = mult_test(shots, ps[in_state][meas_basis], result)
                 break 
         mult_result_dict = {}
         mult_result_dict["statistic"] = mult_result[0]
@@ -51,7 +54,7 @@ def sta(stat: str,
         for k,v in ps.items():
             if in_state==k:
                 exp_freq_dict = {}
-                for k_,v_ in v.items():
+                for k_,v_ in v[meas_basis].items():
                     exp_freq_dict[k_] = shots*v_
                 chi_squ_result = chi_square(exp_freq_dict, result)
                 break 
@@ -72,7 +75,7 @@ def sta(stat: str,
         for k,v in ps.items():
             if in_state==k:
                 exp_freq_dict = {}
-                for k_,v_ in v.items():
+                for k_,v_ in v[meas_basis].items():
                     exp_freq_dict[k_] = shots*v_
                 g_test_result = g_test(exp_freq_dict, result)
                 break 

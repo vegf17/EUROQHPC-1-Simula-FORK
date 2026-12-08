@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 
 import pandas as pd
-import pathlib
+from pathlib import Path
 import json
 import argparse 
 from tqdm import tqdm
@@ -29,17 +29,20 @@ import psv
 NOISE_MODEL = ["depolarizing"]
 FAKE_PROVIDERS = ["fake_perth"]
 
-def run(origin_qc, input_types,num_inputs, measurements, output_type, shots, environment, token, project, resource):
-    
-    circuits, tests = prepare_circuits(origin_qc, input_types, num_inputs, measurements, output_type)
-    outputs = execute_circuits(circuits, shots, environment, output_type, token, project, resource)
-    if environment == 'Sim':
-        results = get_outputs(circuits, outputs, output_type)
-    else:
-        results = outputs
+def run_tool(args, configs, env, backend, noise_model=None, noise_model_dict=None):
+    if args.psv or not any(vars(args).values()):
+        print("=Executing PSV")    
+        psv.psv(configs, env, backend, noise_model)
+        
+    if any([args.quito, args.qucat, args.qusbt, args.qops]):
+        print("=Executing TOOLS")
+        tools_select.select_tool(args, configs, env, backend, noise_model, noise_model_dict) 
 
-
-    return results, tests
+    if args.a:
+        print("=Executing PSV")
+        psv.psv(configs, env, backend, noise_model)
+        print("=Executing TOOLS")
+        tools_select.select_tool(args, configs, env, backend, noise_model, noise_model_dict)
 
 
 def save_results(results, tests, results_path, origin_file):
@@ -69,68 +72,111 @@ def save_results(results, tests, results_path, origin_file):
     df_tests = df_tests.drop(columns=["Test"])
 
     # Save to CSV
-    path = pathlib.Path(origin_file)
+    path = Path(origin_file)
     origin_file_name = path.stem
-    pathlib.Path(f'{results_path}{path_char}{origin_file_name}').mkdir(parents=True, exist_ok=True)
+    Path(f'{results_path}{path_char}{origin_file_name}').mkdir(parents=True, exist_ok=True)
     df_results.to_csv(f"{results_path}{path_char}{origin_file_name}{path_char}execution_results.csv", index=False)
     df_tests.to_csv(f"{results_path}{path_char}{origin_file_name}{path_char}tests_used.csv", index=False)
 
 
-
-def start():
+def start(args):
+    #read the config file
     with open("config.json", "r") as f:
-        config = json.load(f, object_hook=lambda d: SimpleNamespace(**d))
+        # configs = json.load(f, object_hook=lambda d: SimpleNamespace(**d))
+        configs = json.load(f)
 
-    if config.environment == 'VLQ':
-        config.output_type = 'Prob'
-        # Authentication
-        lexis_session = LexisSession()
-        token = lexis_session.get_access_token()
-    else:
-        token = None
+    #create the main folder where results are stored
+    if not Path(configs["results_path"]).exists():
+        Path(configs["results_path"]).mkdir(parents=True)
 
+    #create folder to store program specification
+    if not Path("./data/ps/hdf5/").exists():
+        Path("./data/ps/hdf5/").mkdir(parents=True)
 
-    path = pathlib.Path(config.origin_path)
+    # it is better to only allow the input of a quantum circuit and then the user is responsible to enlarge the set of quantum circuits to run, possible with the respective program specification, then we allow a set of quantum circuits and not be able to capture all the respective program specifications
+    # path = pathlib.Path(config.origin_path)
+    # files = []
+    # if path.is_file():
+    #     # Process the single file
+    #     if path.suffix == ".qasm":
+    #         files.append(path)
+    # elif path.is_dir():
+    #     # Iterate over all .qasm files in the folder
+    #     for file in path.glob("*.qasm"):
+    #         files.append(file)
+    # else:
+    #     raise ValueError(f"Path {path} does not exist or no .qasm file was found.")
 
-
-    files = []
-    if path.is_file():
-        # Process the single file
-        if path.suffix == ".qasm":
-            files.append(path)
-
-    elif path.is_dir():
-        # Iterate over all .qasm files in the folder
-        for file in path.glob("*.qasm"):
-            files.append(file)
-
-    else:
-        print("ERROR: Path does not exist or no .qasm file was found.")
-
-    for origin_file in tqdm(files, desc="Executing .qasm files...."):
-        origin_qc = QuantumCircuit.from_qasm_file(origin_file)
-        if config.verbose:
-            print("--------------------------------------------------------------------")
-            print(f"Executing {origin_file}")
-            print("--------------------------------------------------------------------")
-        results, tests = run(origin_qc, config.input_types, config.num_inputs, config.measurements, config.output_type, config.shots, config.environment, token, config.PROJECT, config.RESOURCE)
-
-        if config.verbose:
-            print("--------------------------------------------------------------------")
-            print(f"TC used in execution:")
-            print(tests)
-            print("--------------------------------------------------------------------")
-            print(f"Results obtained from execution:")
-            print(results)
-            print("--------------------------------------------------------------------")
-
-        if config.save:
-            save_results(results, tests, config.results_path, origin_file)
+    # env_bar = tqdm(configs["environment"])
+    for env in configs["environment"]:
+        # env_bar.set_description(f"Environment -> {env} ")
+        print(env)
+        if env=="Sim":
+            backend = AerSimulator()
+            run_tool(args, configs, env, backend)
+        
+        elif env == "Noisy":
+            for noise_model in configs["noise_models"]:
+                print(noise_model)
+                if noise_model in NOISE_MODEL:
+                    backend, noise_model_dict = sel_noise_model(noise_model)
+                    run_tool(args, configs, env, backend, noise_model, noise_model_dict)
+                elif noise_model in FAKE_PROVIDERS:
+                    backend = sel_noise_model(noise_model)
+                    run_tool(args, configs, env, backend, noise_model)
+        
+        else: #here we know for sure that it is real QPU
+            backend = login_qpu(env)
+            run_tool(args, configs, env, backend)        
 
 
 
 if __name__ == '__main__':
     path_char = '\\'
 
-    start()
+    parser = argparse.ArgumentParser(
+            description=(
+                "Possible command lines (when using uv; if a virtual environment is being used drop 'uv run')"
+                "Primitive program: uv run main.py"
+                "Quito: uv run main.py --quito"
+                "QuCat: uv run main.py --qucat"
+                "QuSBT: uv run main.py --qusbt"
+                "QOPS: uv run main.py --qops"
+                "All tools: uv run main.py -a"
+            )
+        )
 
+    parser.add_argument(
+        "--quito",
+        action="store_true"
+    )
+
+    parser.add_argument(
+        "--qucat",
+        action="store_true"
+    )
+
+    parser.add_argument(
+        "--qusbt",
+        action="store_true"
+    )
+    
+    parser.add_argument(
+        "--qops",
+        action="store_true"
+    )
+    
+    
+    parser.add_argument(
+        "--psv",
+        action="store_true"
+    )
+
+    parser.add_argument(
+        "-a",
+        action="store_true"
+    )
+
+    args = parser.parse_args()
+
+    start(args)

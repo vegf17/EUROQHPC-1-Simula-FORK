@@ -81,8 +81,8 @@ def addMeasurements(qc, base, output_type):
             composed_qc.sdg(qubit)
             composed_qc.h(qubit)
 
-    if output_type == "State":
-        composed_qc.save_statevector()
+    # if output_type == "State":
+    #     composed_qc.save_statevector()
     if output_type == "Prob":
         composed_qc.measure_all()
 
