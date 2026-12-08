@@ -26,8 +26,8 @@ def login_qpu(qpu:str):
         for b in backends[:5]:
             print(f"  {b.name} ({b.num_qubits} qubits)")        
         print(f"Account OK. {len(backends)} backend(s) available:")
-        backend=service.least_busy(operational=True, simulator=False)
-        print(f"IBM backend is {backend}")
+        # backend=service.least_busy(operational=True, simulator=False)
+        # print(f"IBM backend is {backend}")
         print("Authenticate with IBM")
 
         # creates a folder to store the results produce by the selected IBM QPU
@@ -35,8 +35,8 @@ def login_qpu(qpu:str):
         #     Path(f"./data/results/IBM/{backend.name}").mkdir(parents=True)
             # output_folder = Path(f"./data/results/IBM/{backend.name}")
         
-        # return FakeAlgiers()
-        return backend
+        return FakeAlgiers()
+        # return backend
     
     elif qpu=="VLQ":
         pass

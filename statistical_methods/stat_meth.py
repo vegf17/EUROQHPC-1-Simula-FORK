@@ -70,9 +70,9 @@ def chi_square(truth_values:dict, obs_values:dict):
     """
     # print()
     # print("START OF CHI-SQUARE")
-    # # print(f"truth_values --> {truth_values}")
-    # # print(f"obs_values --> {obs_values}")
-    # # print()
+    # print(f"truth_values --> {truth_values}")
+    # print(f"obs_values --> {obs_values}")
+    # print()
     # print("Observed key length:", len(list(obs_values.keys())))
     # for k,v in obs_values.items():
     #     print(f"{k} --> {v}")

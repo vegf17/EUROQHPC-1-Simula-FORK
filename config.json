@@ -12,7 +12,7 @@
     "output_type": "Prob",
     "shots": 1024,
     "environment": [
-        "Sim"
+        "IBM"
     ],
     "noise_models": [
         "depolarizing",

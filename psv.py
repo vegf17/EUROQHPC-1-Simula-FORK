@@ -11,6 +11,7 @@ import h5py
 import json
 import re
 from pathlib import Path
+import copy
 
 import create_ps
 
@@ -140,12 +141,12 @@ def run_circ(environment: str,
 
                 pub = (transpiled_qc, transpiled_obs)
                 job = noise_estimator.run([pub])
-                result["Exp"]["Noisy"] = float(job.result()[0].data.evs)
+                result["Exp"] = float(job.result()[0].data.evs)
             elif "Prob" in output_type:
                 result["Prob"] = {}
                 noise_isa = pm.run(qc)
                 job = backend.run(noise_isa, shots=shots)
-                result["Prob"]["Sim"] = job.result().get_counts()
+                result["Prob"] = job.result().get_counts()
             else:
                 qc.remove_final_measurements()
                 noise_sim.set_options(method="density_matrix")
@@ -158,7 +159,7 @@ def run_circ(environment: str,
                 physical_meas_qubits = [layout[i] for i in meas_qubits]
                 partial_trace_qubits = [i for i in range(backend.num_qubits) if i not in physical_meas_qubits]
                 partial_rho = partial_trace(rho, partial_trace_qubits)
-                result["Sim"] = partial_rho.data
+                result["State"] = partial_rho.data
 
 
     else: #Real quantum computer
@@ -257,7 +258,7 @@ def oracle_assessment(environment:str,
                     return results
             for met in metric_method:
                 print(f"\tExecuting {met}")
-                results[met] = metric_sel(environment, output_type, met, ps["Prob"], in_state, shots, result["Prob"][k], threshold, meas_basis)
+                results[met] = metric_sel(environment, output_type, met, ps["Prob"], in_state, shots, result["Prob"], threshold, meas_basis)
                 if results[met] is not None and results[met][0]=="Fail":
                     return results
         return results
@@ -363,6 +364,17 @@ def psv(configs:dict, env:str, backend, noise_model):
                                 configs["oracle_assessment_settings"]["program_specification"] = ps_name
                                 with open("config.json", "w") as f:
                                     json.dump(configs, f, indent=4)
+
+
+                            #since with real QPUs we want to store the string that allows us to fetch the results whenever we want, we need to manipulate a little bit the resultant dictionary to be in accordance with the remaining environments
+                            if env!="Sim" and env!="Noisy": #then we have a real qpu
+                                # print(result_run_circ)
+                                result_run_circ_copy = copy.deepcopy(result_run_circ)
+                                for k,v in result_run_circ_copy[in_state][meas_basis].items():
+                                    for k_,v_ in result_run_circ_copy[in_state][meas_basis][k].items():
+                                        result_run_circ_copy[in_state][meas_basis][k] = v_
+
+                                # print(result_run_circ_copy)
                             
                             #oracle assessment
                             # print(configs["oracle_assessment_settings"]["program_specification"])
@@ -377,7 +389,7 @@ def psv(configs:dict, env:str, backend, noise_model):
                                 metric_method=configs["oracle_assessment_settings"]["comparison_metrics"],
                                 stopatff=configs["oracle_assessment_settings"]["stopAtFF"],
                                 threshold=configs["oracle_assessment_settings"]["threshold"],
-                                result=result_run_circ[in_state][meas_basis],
+                                result=result_run_circ[in_state][meas_basis] if env in ["Sim", "Noisy"] else result_run_circ_copy[in_state][meas_basis],
                                 meas_basis=meas_basis)
 
                             for k,v in result.items():
