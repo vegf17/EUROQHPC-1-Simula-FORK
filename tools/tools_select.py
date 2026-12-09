@@ -1,4 +1,5 @@
 from pathlib import Path
+import json
 
 from tools.quito import wrapper_quito
 from tools.qucat import wrapper_qucat
@@ -6,6 +7,7 @@ from tools.qusbt import wrapper_qusbt
 from tools.qops import wrapper_qops
 from noise_models.noise_model_select import sel_noise_model
 
+import create_ps
 
 def path_result_folder(tool:str, env:str, backend:str, noise_model:str):
     tool_results_folder = f"./data/results/{tool}"
@@ -26,6 +28,21 @@ def select_tool(args, configs:dict, env:str, backend:str, noise_model, noise_mod
     tools: list that contains all the tools selected by the user
     configs: generic configurations present in config.json in the tool_model folder
     """
+    #before selecting a tool, we need to make sure that we have the generic program configuration
+    #the reason behind this is that, whenever the user wants to test new programs and/or does not have any program specification of a tool, we use the generic configuration file (together with another configuration file specific to the tool) to build the program specification associated to the tool
+    #if there is no generic configuration file, then we need to build one
+    if "oracle_assessment" in configs:
+        if configs["oracle_assessment"]==True:
+            if "oracle_assessment_settings" in configs:
+                #create a program specification file if it doesn't exist
+                if configs["program_specification"] is None or not Path(configs["program_specification"]).exists():
+                    print(f"Creating a program specification file for {configs["input_circuit"].split("/")[-1]}")
+                    create_ps.main()
+                    ps_name = configs["input_circuit"].replace(".qasm", ".json").replace("/qc/","/ps/")
+                    configs["program_specification"] = ps_name
+                    with open("config.json", "w") as f:
+                        json.dump(configs, f, indent=4)
+                        
     print()
     if args.quito or args.a:
         output_folder = path_result_folder("quito", env, backend, noise_model)

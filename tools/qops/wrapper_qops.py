@@ -152,11 +152,16 @@ def build_cps(qc, qc_name):
     return QOPS_PATH+"data/"+qc_name+".json"
     
 
-def from_qops_config(ps_name):
+def from_qops_config(qc, qc_name, ps_name):
+    cps_path = QOPS_PATH+"data/"+ps_name+".json"
+    if not Path(cps_path).exists():
+        print("Creating QOPS cps file")
+        cps = build_cps(qc, qc_name)
+
+    #automatically updates qops config file with the quantum program that is being executed
     with open(CONFIG_QOPS, "r") as f:
         qops_config = json.load(f)
 
-    #automatically updates the qops config file with the quantum program that is being executed
     qops_config["cpsfile"] = QOPS_PATH+"data/"+ps_name+".json"
     with open(CONFIG_QOPS, "w") as f:
         json.dump(qops_config, f, indent=4)
@@ -165,11 +170,7 @@ def from_qops_config(ps_name):
     budget = qops_config["budget"]
     mode = qops_config["mode"]
     batch = qops_config["batch"]
-    # if cps is None or not Path(cps).exists():
-    #     cps = build_cps(qc, qc_name)
-    #     qops_config["cpsfile"] = cps
-    #     with open(CONFIG_QOPS, "w") as f:
-    #         json.dump(qops_config, f, indent=4)
+
     return cps, budget, mode, batch
 
 def exec_qops(input_circuit_path, 
@@ -193,7 +194,7 @@ def exec_qops(input_circuit_path,
     #     Path(f"./data/results/qops/{qc_name}").mkdir()
 
     ps_name = ps_path.split('/')[-1].replace(".json","")
-    cps, budget, mode, batch = from_qops_config(ps_name)
+    cps, budget, mode, batch = from_qops_config(qc, qc_name, ps_name)
     
     with open(cps, "r") as f:
         cps_file = json.load(f)
