@@ -5,13 +5,13 @@
     ],
     "num_inputs": 4,
     "measurements": [
-        "X",
-        "Y",
         "Z"
     ],
-    "output_type": "Prob",
+    "output_type": "State",
     "shots": 1024,
     "environment": [
+        "Sim",
+        "Noisy",
         "IBM"
     ],
     "noise_models": [

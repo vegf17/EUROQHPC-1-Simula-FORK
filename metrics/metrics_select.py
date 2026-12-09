@@ -95,6 +95,11 @@ def metric_state(
                 for k in f.keys():
                     if k==(in_state+"-"+meas_basis):
                         truth_state = f[k][()] #returns a numpy array
+                        # print("-------------------------------------------------")
+                        # print(truth_state)
+                        # print()
+                        # print(result)
+                        # print("-------------------------------------------------")
                         tr = trace_distance(truth_state, result)
                         tr_met = {}
                         tr_met["trace_dist"] = tr

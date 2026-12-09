@@ -85,6 +85,7 @@ def run_circ(environment: str,
              qc:QuantumCircuit, 
              shots:int, 
              noise_models:str,
+             meas_qubits:list,
              backend) -> dict:
     result = {}
     if "Sim" in environment:
@@ -114,52 +115,48 @@ def run_circ(environment: str,
                 result["State"] = job.result().get_statevector().data
 
     elif "Noisy" in environment:
-        #get the measured qubits
-        meas_qubits = []
-        for instruction in qc.data:
-            if instruction.operation.name == 'measure':
-                for q in instruction.qubits:
-                    meas_qubits.append(qc.find_bit(q).index)
         #print("Executing noisy simulation")
-        for noise_model in noise_models:
-            # backend = sel_noise_model(noise_model)
-            # noise_sim = AerSimulator.from_backend(backend=backend)
-            noise_sim = backend
-            pm = generate_preset_pass_manager(
-                optimization_level=0,
-                backend=backend,
-                seed_transpiler=42
-            )
-            result = {}
-            if "Exp" in output_type:
-                result["Exp"] = {}
-                noise_estimator = BackendEstimatorV2(backend=noise_sim)
-                qc.remove_final_measurements()
-                obs = SparsePauliOp("Z"*qc.num_qubits)
-                transpiled_qc = pm.run(qc)
-                transpiled_obs = obs.apply_layout(transpiled_qc.layout)
+        noise_sim = backend
+        pm = generate_preset_pass_manager(
+            optimization_level=0,
+            backend=backend,
+            seed_transpiler=42
+        )
+        result = {}
+        if "Exp" in output_type:
+            result["Exp"] = {}
+            noise_estimator = BackendEstimatorV2(backend=noise_sim)
+            qc.remove_final_measurements()
+            obs = SparsePauliOp("Z"*qc.num_qubits)
+            transpiled_qc = pm.run(qc)
+            transpiled_obs = obs.apply_layout(transpiled_qc.layout)
 
-                pub = (transpiled_qc, transpiled_obs)
-                job = noise_estimator.run([pub])
-                result["Exp"] = float(job.result()[0].data.evs)
-            elif "Prob" in output_type:
-                result["Prob"] = {}
-                noise_isa = pm.run(qc)
-                job = backend.run(noise_isa, shots=shots)
-                result["Prob"] = job.result().get_counts()
-            else:
-                qc.remove_final_measurements()
-                noise_sim.set_options(method="density_matrix")
-                transpiled_qc = pm.run(qc)
-                transpiled_qc.save_density_matrix()
-                #print(transpiled_qc)
-                job = noise_sim.run(transpiled_qc)
-                rho = job.result().data()["density_matrix"]
-                layout = transpiled_qc.layout.final_index_layout()
-                physical_meas_qubits = [layout[i] for i in meas_qubits]
-                partial_trace_qubits = [i for i in range(backend.num_qubits) if i not in physical_meas_qubits]
-                partial_rho = partial_trace(rho, partial_trace_qubits)
-                result["State"] = partial_rho.data
+            pub = (transpiled_qc, transpiled_obs)
+            job = noise_estimator.run([pub])
+            result["Exp"] = float(job.result()[0].data.evs)
+        elif "Prob" in output_type:
+            result["Prob"] = {}
+            noise_isa = pm.run(qc)
+            job = backend.run(noise_isa, shots=shots)
+            result["Prob"] = job.result().get_counts()
+        else:
+            qc.remove_final_measurements()
+            noise_sim.set_options(method="density_matrix")
+            transpiled_qc = pm.run(qc)
+            transpiled_qc.save_density_matrix()
+            # print(transpiled_qc.layout)
+            job = noise_sim.run(transpiled_qc)
+            rho = job.result().data()["density_matrix"]
+            layout = transpiled_qc.layout.final_index_layout() if transpiled_qc.layout is not None else list(range(qc.num_qubits))
+            physical_meas_qubits = [layout[i] for i in meas_qubits]
+            # partial_trace_qubits = [i for i in range(backend.num_qubits) if i not in physical_meas_qubits]
+            partial_trace_qubits = [i for i in range(rho.num_qubits) if i not in physical_meas_qubits]
+            partial_rho = partial_trace(rho, partial_trace_qubits)
+            # print(f"meas_qubits: {meas_qubits}")
+            # print(f"partial_trace_qubits: {partial_trace_qubits}")
+            # print(f"rho:\n{rho}")
+            # print(f"partial_rho:\n{partial_rho}")
+            result["State"] = partial_rho.data
 
 
     else: #Real quantum computer
@@ -309,6 +306,13 @@ def psv(configs:dict, env:str, backend, noise_model):
     #get quantum circuit
     # print(configs["input_circuit"])
     qc_og = QuantumCircuit.from_qasm_file(configs["input_circuit"])
+    #get the measured qubits
+    meas_qubits = []
+    for instruction in qc_og.data:
+        if instruction.operation.name == 'measure':
+            for q in instruction.qubits:
+                meas_qubits.append(qc_og.find_bit(q).index)
+    
     qc_og.remove_final_measurements()
 
     result_run_circ = {}
@@ -348,6 +352,7 @@ def psv(configs:dict, env:str, backend, noise_model):
                                         qc_meas, 
                                         configs["shots"],
                                         configs["noise_models"],
+                                        meas_qubits,
                                         backend)
 
                 #perform oracle assessment
@@ -368,13 +373,13 @@ def psv(configs:dict, env:str, backend, noise_model):
 
                             #since with real QPUs we want to store the string that allows us to fetch the results whenever we want, we need to manipulate a little bit the resultant dictionary to be in accordance with the remaining environments
                             if env!="Sim" and env!="Noisy": #then we have a real qpu
-                                # print(result_run_circ)
+                                # print(f"result_run_circ:\n{result_run_circ}")
                                 result_run_circ_copy = copy.deepcopy(result_run_circ)
                                 for k,v in result_run_circ_copy[in_state][meas_basis].items():
                                     for k_,v_ in result_run_circ_copy[in_state][meas_basis][k].items():
                                         result_run_circ_copy[in_state][meas_basis][k] = v_
 
-                                # print(result_run_circ_copy)
+                                # print(f"result_run_circ_copy:\n{result_run_circ_copy}")
                             
                             #oracle assessment
                             # print(configs["oracle_assessment_settings"]["program_specification"])
@@ -414,11 +419,14 @@ def psv(configs:dict, env:str, backend, noise_model):
                 json.dump(result_run_circ, f, indent=4)
         else:
             with h5py.File("./"+str(output_folder)+"/"+name_output.replace(".json",".h5"), "w") as f:
-                for k, v in result_run_circ.items():
-                    # print(f"{k} -> {v}")
-                    for k_, v_ in v.items():
-                        # print(f"\t{k_} -> {v_["State"]}")
-                        f.create_dataset(k+":"+k_, data=v_["State"])
+                if env in ["Sim", "Noisy"]:
+                    for k, v in result_run_circ.items():
+                        # print(f"{k} -> {v}")
+                        for k_, v_ in v.items():
+                            # print(f"\t{k_} -> {v_["State"]}")
+                            f.create_dataset(k+":"+k_, data=v_["State"])
+                else:
+                    print("With real QPUs no quantum state is retrieved, hence no file is created")
     
     #if "input_states" is not given or it is empty, then we execute the logic of Eñaut
     else:
