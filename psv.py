@@ -22,58 +22,92 @@ from statistical_methods.stat_select import sta
 from noise_models.noise_model_select import select_noise_model, sel_noise_model
 from metrics.metrics_select import metric_sel
 
-from circuit_preparation import addMeasurements
+import circuit_preparation
+import circuit_execution
 
 
 ###FROM ENAUT###
-# def run_enaut(args,
-#              config
-#              environment, 
-#              backend, 
-#              noise_model=None, 
-#              noise_model_dict=None):
+def save_results(results, tests, results_path, origin_file, output_folder):
+    path_char = '\\'
+    test_names = list(results.keys())
+    result = list(results.values())
 
-#     circuits, tests = prepare_circuits(origin_qc, input_types, num_inputs, measurements, output_type)
-#     outputs = execute_circuits(circuits, shots, environment, output_type, backend)
-#     if environment == 'Sim':
-#         results = get_outputs(circuits, outputs, output_type)
-#     else:
-#         results = outputs
+    # Create a DataFrame with one column for keys and one for values
+    df_results = pd.DataFrame({
+        "TestCase": test_names,
+        "Result": result
+    })
 
+    test_names = list(tests.keys())
+    test_content = list(tests.values())
 
-#     return results, tests
+    # Create a DataFrame with one column for keys and one for values
+    df_tests = pd.DataFrame({
+        "TestName": test_names,
+        "Test": test_content
+    })
 
-# def run_aux(args, files, config, env, backend, noise_model=None, noise_model_dict=None):
+    # Split Test column into two columns
+    df_tests[["Input", "Measurement_Base"]] = df_tests["Test"].str.split("_Base_", expand=True)
+    df_tests["Input"] = df_tests["Input"].str.replace("\n", "\\n")
 
-#     for origin_file in tqdm(files, desc="Executing .qasm files "):
-#         origin_qc = QuantumCircuit.from_qasm_file(origin_file)
-#         if config.verbose:
-#             # print(" --------------------------------------------------------------------")
-#             print(f" Executing {origin_file} ")
-#             print("--------------------------------------------------------------------")
-#         results, tests = run_enaut(args,
-#                                   origin_qc, 
-#                                   config.input_types, 
-#                                   config.num_inputs, 
-#                                   config.measurements, 
-#                                   config.output_type, 
-#                                   config.shots, 
-#                                   env,
-#                                   backend, 
-#                                   noise_model, 
-#                                   noise_model_dict)
+    # Remove original column if no longer needed
+    df_tests = df_tests.drop(columns=["Test"])
 
-#         if config.verbose:
-#             print("--------------------------------------------------------------------")
-#             print(f"TC used in execution: ")
-#             print(tests)
-#             print("--------------------------------------------------------------------")
-#             print(f"Results obtained from execution: ")
-#             print(results)
-#             print("--------------------------------------------------------------------")
-#             print()
-#         if config.save:
-#             save_results(results, tests, config.results_path, origin_file)
+    # Save to CSV
+    path = Path(origin_file)
+    origin_file_name = path.stem
+    # Path(f'{results_path}{path_char}{origin_file_name}').mkdir(parents=True, exist_ok=True)
+    # df_tests.to_csv(f"{results_path}{path_char}{origin_file_name}{path_char}tests_used.csv", index=False)
+    # df_results.to_csv(f"{results_path}{path_char}{origin_file_name}{path_char}execution_results.csv", index=False)
+    df_tests.to_csv(f"{output_folder}/{origin_file_name}_tests_used.csv", index=False)
+    df_results.to_csv(f"{output_folder}/{origin_file_name}_execution_results.csv", index=False)
+
+def run_enaut(origin_qc,
+             input_types,
+             num_inputs,
+             measurements,
+             output_type,
+             shots,
+             environment, 
+             backend):
+
+    circuits, tests = circuit_preparation.prepare_circuits(origin_qc, input_types, num_inputs, measurements, output_type, environment)
+    outputs = circuit_execution.execute_circuits(circuits, shots, environment, output_type, backend)
+    results = circuit_execution.get_outputs(circuits, outputs, output_type, environment)
+    # if environment == 'Sim':
+    #     results = circuit_execution.get_outputs(circuits, outputs, output_type)
+    # else:
+    #     results = outputs
+
+    return results, tests
+
+def run_aux(origin_qc, configs, env, backend, output_folder):
+
+    if configs["verbose"]:
+        # print(" --------------------------------------------------------------------")
+        print(f" Executing {configs["input_circuit"]} ")
+        print("--------------------------------------------------------------------")
+    results, tests = run_enaut(origin_qc, 
+                                configs["input_types"], 
+                                configs["num_inputs"], 
+                                configs["measurements"], 
+                                configs["output_type"], 
+                                configs["shots"], 
+                                env,
+                                backend)
+
+    if configs["verbose"]:
+        print("--------------------------------------------------------------------")
+        print(f"TC used in execution: ")
+        print(tests)
+        print("--------------------------------------------------------------------")
+        print(f"Results obtained from execution: ")
+        print(results)
+        print("--------------------------------------------------------------------")
+        print()
+    if configs["save"]:
+        save_results(results, tests, configs["results_path"], configs["input_circuit"], output_folder)
 ###FROM ENAUT###
 
 
@@ -84,15 +118,16 @@ def run_circ(environment: str,
              output_type: str,
              qc:QuantumCircuit, 
              shots:int, 
-             noise_models:str,
+            #  noise_models:str,
              meas_qubits:list,
              backend) -> dict:
     result = {}
+    # print(qc)
     if "Sim" in environment:
         if "Exp" in output_type:
             result["Exp"] = {}
             estimator = StatevectorEstimator()
-            qc.remove_final_measurements()
+            # qc.remove_final_measurements()
             obs = SparsePauliOp("Z"*qc.num_qubits)
 
             job = estimator.run([(qc, obs)])
@@ -108,7 +143,7 @@ def run_circ(environment: str,
                 job = backend.run(isa, shots=shots)
                 result["Prob"] = job.result().get_counts()
             else: #the output type is State
-                qc.remove_final_measurements()
+                # qc.remove_final_measurements()
                 isa = pm.run(qc)
                 isa.save_statevector()
                 job = backend.run(isa)
@@ -126,7 +161,7 @@ def run_circ(environment: str,
         if "Exp" in output_type:
             result["Exp"] = {}
             noise_estimator = BackendEstimatorV2(backend=noise_sim)
-            qc.remove_final_measurements()
+            # qc.remove_final_measurements()
             obs = SparsePauliOp("Z"*qc.num_qubits)
             transpiled_qc = pm.run(qc)
             transpiled_obs = obs.apply_layout(transpiled_qc.layout)
@@ -140,7 +175,7 @@ def run_circ(environment: str,
             job = backend.run(noise_isa, shots=shots)
             result["Prob"] = job.result().get_counts()
         else:
-            qc.remove_final_measurements()
+            # qc.remove_final_measurements()
             noise_sim.set_options(method="density_matrix")
             transpiled_qc = pm.run(qc)
             transpiled_qc.save_density_matrix()
@@ -157,7 +192,6 @@ def run_circ(environment: str,
             # print(f"rho:\n{rho}")
             # print(f"partial_rho:\n{partial_rho}")
             result["State"] = partial_rho.data
-
 
     else: #Real quantum computer
         print(f"Executing on {environment}")
@@ -297,11 +331,11 @@ def psv(configs:dict, env:str, backend, noise_model):
     if env!="Noisy":
         if not Path(psv_results_folder, env, backend.name).exists():
             Path(psv_results_folder, env, backend.name).mkdir(parents=True)
-        output_folder = f"{psv_results_folder}/{env}/{backend.name}"
+        output_folder = f"{psv_results_folder}{env}/{backend.name}"
     else:
         if not Path(psv_results_folder, env, noise_model).exists():
             Path(psv_results_folder, env, noise_model).mkdir(parents=True)
-        output_folder = f"{psv_results_folder}/{env}/{noise_model}"
+        output_folder = f"{psv_results_folder}{env}/{noise_model}"
         
     #get quantum circuit
     # print(configs["input_circuit"])
@@ -340,7 +374,7 @@ def psv(configs:dict, env:str, backend, noise_model):
                 # print()
 
                 #applies the necessary changes to perform measurements in the X and Y basis, whenever needed
-                qc_meas = addMeasurements(qc, meas_basis, configs["output_type"])
+                qc_meas = circuit_preparation.addMeasurements(qc, meas_basis, configs["output_type"], 0)
 
                 # print("AFTER ADDING MEASUREMENT")
                 # print(qc_meas)
@@ -351,62 +385,58 @@ def psv(configs:dict, env:str, backend, noise_model):
                                         configs["output_type"],
                                         qc_meas, 
                                         configs["shots"],
-                                        configs["noise_models"],
+                                        # configs["noise_models"],
                                         meas_qubits,
                                         backend)
 
                 #perform oracle assessment
-                if "oracle_assessment" in configs:
-                    if configs["oracle_assessment"]==True:
-                        if "oracle_assessment_settings" in configs:
-                            #create a program specification file if it doesn't exist
-                            if configs["oracle_assessment_settings"]["program_specification"] is None or not Path(configs["oracle_assessment_settings"]["program_specification"]).exists():
-                                print(f"Creating a program specification file for {configs["input_circuit"].split("/")[-1]}")
-                                create_ps.main()
-                                # ps_name = configs["input_circuit"].replace(".qasm", ".json").replace("/qc/","/ps/")
-                                qc_name = configs["input_circuit"].split("/")[-1].replace(".qasm", ".json")
-                                ps_name = "./data/ps/" + qc_name
-                                configs["oracle_assessment_settings"]["program_specification"] = ps_name
-                                with open("config.json", "w") as f:
-                                    json.dump(configs, f, indent=4)
+                if "oracle_assessment" in configs and configs["oracle_assessment"]==True:
+                    if "oracle_assessment_settings" in configs:
+                        #create a program specification file if it doesn't exist
+                        if configs["oracle_assessment_settings"]["program_specification"] is None or not Path(configs["oracle_assessment_settings"]["program_specification"]).exists():
+                            print(f"Creating a program specification file for {configs["input_circuit"].split("/")[-1]}")
+                            create_ps.main()
+                            # ps_name = configs["input_circuit"].replace(".qasm", ".json").replace("/qc/","/ps/")
+                            qc_name = configs["input_circuit"].split("/")[-1].replace(".qasm", ".json")
+                            ps_name = "./data/ps/" + qc_name
+                            configs["oracle_assessment_settings"]["program_specification"] = ps_name
+                            with open("config.json", "w") as f:
+                                json.dump(configs, f, indent=4)
 
 
-                            #since with real QPUs we want to store the string that allows us to fetch the results whenever we want, we need to manipulate a little bit the resultant dictionary to be in accordance with the remaining environments
-                            if env!="Sim" and env!="Noisy": #then we have a real qpu
-                                # print(f"result_run_circ:\n{result_run_circ}")
-                                result_run_circ_copy = copy.deepcopy(result_run_circ)
-                                for k,v in result_run_circ_copy[in_state][meas_basis].items():
-                                    for k_,v_ in result_run_circ_copy[in_state][meas_basis][k].items():
-                                        result_run_circ_copy[in_state][meas_basis][k] = v_
+                        #since with real QPUs we want to store the string that allows us to fetch the results whenever we want, we need to manipulate a little bit the resultant dictionary to be in accordance with the remaining environments
+                        if env!="Sim" and env!="Noisy": #then we have a real qpu
+                            # print(f"result_run_circ:\n{result_run_circ}")
+                            result_run_circ_copy = copy.deepcopy(result_run_circ)
+                            for k,v in result_run_circ_copy[in_state][meas_basis].items():
+                                for k_,v_ in result_run_circ_copy[in_state][meas_basis][k].items():
+                                    result_run_circ_copy[in_state][meas_basis][k] = v_
 
-                                # print(f"result_run_circ_copy:\n{result_run_circ_copy}")
-                            
-                            #oracle assessment
-                            # print(configs["oracle_assessment_settings"]["program_specification"])
-                            result = oracle_assessment(
-                                environment=env,
-                                output_type=configs["output_type"],
-                                in_state=in_state, 
-                                shots=configs["shots"],
-                                ps_file=configs["oracle_assessment_settings"]["program_specification"], 
-                                woo_bool=configs["oracle_assessment_settings"]["WOO"], 
-                                stat_method=configs["oracle_assessment_settings"]["statistical_methods"],
-                                metric_method=configs["oracle_assessment_settings"]["comparison_metrics"],
-                                stopatff=configs["oracle_assessment_settings"]["stopAtFF"],
-                                threshold=configs["oracle_assessment_settings"]["threshold"],
-                                result=result_run_circ[in_state][meas_basis] if env in ["Sim", "Noisy"] else result_run_circ_copy[in_state][meas_basis],
-                                meas_basis=meas_basis)
+                            # print(f"result_run_circ_copy:\n{result_run_circ_copy}")
+                        
+                        #oracle assessment
+                        # print(configs["oracle_assessment_settings"]["program_specification"])
+                        result = oracle_assessment(
+                            environment=env,
+                            output_type=configs["output_type"],
+                            in_state=in_state, 
+                            shots=configs["shots"],
+                            ps_file=configs["oracle_assessment_settings"]["program_specification"], 
+                            woo_bool=configs["oracle_assessment_settings"]["WOO"], 
+                            stat_method=configs["oracle_assessment_settings"]["statistical_methods"],
+                            metric_method=configs["oracle_assessment_settings"]["comparison_metrics"],
+                            stopatff=configs["oracle_assessment_settings"]["stopAtFF"],
+                            threshold=configs["oracle_assessment_settings"]["threshold"],
+                            result=result_run_circ[in_state][meas_basis] if env in ["Sim", "Noisy"] else result_run_circ_copy[in_state][meas_basis],
+                            meas_basis=meas_basis)
 
-                            for k,v in result.items():
-                                print("-----------------")
-                                print(k)
-                                print(v)
-                            print("-----------------\n\n")
-                        else:
-                            raise ValueError("The key \"oracle_assessment_settings\" is not defined in \"config.json\"")
-                    else: #display the results if oracle_assessment is False
-                        print("Displaying the results obtained from running the quantum test")
-                        print(result_run_circ)
+                        for k,v in result.items():
+                            print("-----------------")
+                            print(k)
+                            print(v)
+                        print("-----------------\n\n")
+                    else:
+                        raise ValueError("The key \"oracle_assessment_settings\" is not defined in \"config.json\"")
                 else: #display the results if oracle_assessment is not present in config.json
                     print("Displaying the results obtained from running the quantum test")
                     print(result_run_circ)
@@ -429,6 +459,7 @@ def psv(configs:dict, env:str, backend, noise_model):
                     print("With real QPUs no quantum state is retrieved, hence no file is created")
     
     #if "input_states" is not given or it is empty, then we execute the logic of Eñaut
+    #note that there is only one quantum program to be executed
     else:
-            pass
+        run_aux(qc_og, configs, env, backend, output_folder)
         

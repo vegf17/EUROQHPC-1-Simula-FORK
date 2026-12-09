@@ -7,7 +7,7 @@
     "measurements": [
         "Z"
     ],
-    "output_type": "State",
+    "output_type": "Prob",
     "shots": 1024,
     "environment": [
         "Sim",
@@ -15,8 +15,8 @@
         "IBM"
     ],
     "noise_models": [
-        "depolarizing",
-        "fake_perth"
+        "fake_perth",
+        "depolarizing"
     ],
     "save": true,
     "verbose": true,

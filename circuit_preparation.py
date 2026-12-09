@@ -67,7 +67,11 @@ def createInputs(num_qubits, input_types, num_inputs):
 
     return input_circuits, inputs
 
-def addMeasurements(qc, base, output_type):
+def addMeasurements(qc, base, output_type, id, environment=None):
+    """
+    id=0: called from the integration with ToolModel
+    id=1: called from Eñaut original framework
+    """
     new_qc = QuantumCircuit(qc.num_qubits)
     composed_qc = new_qc.compose(qc.copy())
 
@@ -81,12 +85,15 @@ def addMeasurements(qc, base, output_type):
             composed_qc.sdg(qubit)
             composed_qc.h(qubit)
 
-    # if output_type == "State":
-    #     composed_qc.save_statevector()
+    if id==1:
+        if output_type == "State":
+            if environment=="Sim":
+                composed_qc.save_statevector()
     if output_type == "Prob":
         composed_qc.measure_all()
 
     return composed_qc
+
 
 def initCircuits(qc, input_circuits):
     initialized_qcs = {}
@@ -95,7 +102,9 @@ def initCircuits(qc, input_circuits):
         initialized_qcs[key] = value.compose(qc.copy())
 
     return initialized_qcs
-def prepare_circuits(qc, input_types, num_inputs, bases, output_type):
+
+
+def prepare_circuits(qc, input_types, num_inputs, bases, output_type, environment):
     circuits = {}
     tests = {}
     qc.remove_final_measurements()
@@ -106,7 +115,7 @@ def prepare_circuits(qc, input_types, num_inputs, bases, output_type):
     test_count = 0
     for input_name, circ in initialized_circuits.items():
         for base in bases:
-            circuits["TestCase_" + str(test_count)] = addMeasurements(circ, base, output_type)
+            circuits["TestCase_" + str(test_count)] = addMeasurements(circ, base, output_type, 1, environment)
             tests["TestCase_" + str(test_count)] = inputs[input_name] + '_Base_' + base
             test_count = test_count + 1
 

@@ -1,3 +1,5 @@
+# to stop the warning
+# export RPY2_CFFI_MODE=ABI
 from types import SimpleNamespace
 
 import pandas as pd
@@ -43,40 +45,6 @@ def run_tool(args, configs, env, backend, noise_model=None, noise_model_dict=Non
         psv.psv(configs, env, backend, noise_model)
         print("=Executing TOOLS")
         tools_select.select_tool(args, configs, env, backend, noise_model, noise_model_dict)
-
-
-def save_results(results, tests, results_path, origin_file):
-    test_names = list(results.keys())
-    result = list(results.values())
-
-    # Create a DataFrame with one column for keys and one for values
-    df_results = pd.DataFrame({
-        "TestCase": test_names,
-        "Result": result
-    })
-
-    test_names = list(tests.keys())
-    test_content = list(tests.values())
-
-    # Create a DataFrame with one column for keys and one for values
-    df_tests = pd.DataFrame({
-        "TestName": test_names,
-        "Test": test_content
-    })
-
-    # Split Test column into two columns
-    df_tests[["Input", "Measurement_Base"]] = df_tests["Test"].str.split("_Base_", expand=True)
-    df_tests["Input"] = df_tests["Input"].str.replace("\n", "\\n")
-
-    # Remove original column if no longer needed
-    df_tests = df_tests.drop(columns=["Test"])
-
-    # Save to CSV
-    path = Path(origin_file)
-    origin_file_name = path.stem
-    Path(f'{results_path}{path_char}{origin_file_name}').mkdir(parents=True, exist_ok=True)
-    df_results.to_csv(f"{results_path}{path_char}{origin_file_name}{path_char}execution_results.csv", index=False)
-    df_tests.to_csv(f"{results_path}{path_char}{origin_file_name}{path_char}tests_used.csv", index=False)
 
 
 def start(args):
