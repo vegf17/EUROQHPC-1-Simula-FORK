@@ -1,5 +1,5 @@
 {
-    "ini":"./tools/qucat/experiment_data/as/as.ini",
+    "ini":null,
     "qucat_configuration":{
         "pict_root": ".",
         "k": 2,

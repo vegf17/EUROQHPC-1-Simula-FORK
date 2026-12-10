@@ -23,8 +23,8 @@
     "input_state": [
         "00"
     ],
-    "input_circuit": "data/qc/ent.qasm",
-    "results_path": "data/results",
+    "input_circuit": "./data/qc/ent.qasm",
+    "results_path": "./data/results/",
     "oracle_assessment": true,
     "oracle_assessment_settings": {
         "program_specification": "./data/ps/ent.json",

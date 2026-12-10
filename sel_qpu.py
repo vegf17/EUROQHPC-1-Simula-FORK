@@ -13,21 +13,21 @@ def login_qpu(qpu:str):
     with open("credentials.json", "r") as f:
         credentials = json.load(f)
     if qpu=="IBM":
-        # token = credentials["IBM"]["token"]
-        # instance = credentials["IBM"]["instance"]
-        # QiskitRuntimeService.save_account(
-        #     token=token,
-        #     instance=instance,
-        #     overwrite=True,
-        #     set_as_default=True
-        # )
-        # service = QiskitRuntimeService()
-        # backends = service.backends()
-        # for b in backends[:5]:
-        #     print(f"  {b.name} ({b.num_qubits} qubits)")        
-        # print(f"Account OK. {len(backends)} backend(s) available:")
-        # backend=service.least_busy(operational=True, simulator=False)
-        # print(f"IBM backend is {backend}")
+        token = credentials["IBM"]["token"]
+        instance = credentials["IBM"]["instance"]
+        QiskitRuntimeService.save_account(
+            token=token,
+            instance=instance,
+            overwrite=True,
+            set_as_default=True
+        )
+        service = QiskitRuntimeService()
+        backends = service.backends()
+        for b in backends[:5]:
+            print(f"  {b.name} ({b.num_qubits} qubits)")        
+        print(f"Account OK. {len(backends)} backend(s) available:")
+        backend=service.least_busy(operational=True, simulator=False)
+        print(f"IBM backend is {backend}")
         print("Authenticate with IBM")
 
         # creates a folder to store the results produce by the selected IBM QPU

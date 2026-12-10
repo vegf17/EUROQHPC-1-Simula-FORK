@@ -25,7 +25,7 @@ def translate_ps(ps_path, num_qubits, meas_qubits):
     ps_str = "[program_specification]\n"
     for in_st, prob_dist in ps_file["Prob"].items():
         meas_prob = {}
-        for val, prob in prob_dist.items():
+        for val, prob in prob_dist["Z"].items():
             ps_str += f"{in_st},{val}={prob}\n"
         #     val_str=""
         #     for i in meas_qubits:
