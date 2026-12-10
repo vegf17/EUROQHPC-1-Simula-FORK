@@ -1,0 +1,6 @@
+OPENQASM 2.0;
+include "qelib1.inc";
+gate r(param0,param1) q0 { u(param0,-pi/2 + param1,pi/2 - param1) q0; }
+qreg q[2];
+r(0.6685773770825807,5.928537717252253) q[1];
+cry(5.823511453749713) q[0],q[1];

@@ -1,9 +1,10 @@
-from qiskit import QuantumCircuit
+from qiskit import QuantumCircuit, qasm2
 from qiskit.transpiler import generate_preset_pass_manager
 from qiskit_aer import AerSimulator
 from qiskit.quantum_info import Statevector, SparsePauliOp, partial_trace
 from qiskit.primitives import StatevectorEstimator, BackendEstimatorV2
 from qiskit_ibm_runtime import SamplerV2, EstimatorV2, EstimatorOptions
+from qiskit.circuit.random import random_circuit
 
 import pandas as pd
 import numpy as np
@@ -323,7 +324,7 @@ def psv(configs:dict, env:str, backend, noise_model):
     configs: dictionary with the configurations of config.json in tool_model folder
     """
     #string identifier of results storage folder
-    psv_results_folder = "./data/results/psv/"
+    psv_results_folder = f"{configs["results_path"]}psv/"
     #create a folder to store the results of PSV
     if not Path(psv_results_folder).exists():
         Path(psv_results_folder).mkdir()
@@ -336,7 +337,8 @@ def psv(configs:dict, env:str, backend, noise_model):
         if not Path(psv_results_folder, env, noise_model).exists():
             Path(psv_results_folder, env, noise_model).mkdir(parents=True)
         output_folder = f"{psv_results_folder}{env}/{noise_model}"
-        
+    
+            
     #get quantum circuit
     # print(configs["input_circuit"])
     qc_og = QuantumCircuit.from_qasm_file(configs["input_circuit"])
@@ -349,117 +351,161 @@ def psv(configs:dict, env:str, backend, noise_model):
     
     qc_og.remove_final_measurements()
 
+    #if "num_q_inputs" exists or is greater than zero then create a folder, generate the random initial states, and save them, in qasm2 format, in the created folder
+    #string to identify where these circuits are stored
+    init_st_qc_folder = "./data/qc/init_state/"
+    quantum_input_path = []
+    quantum_input = []
+    if "num_q_inputs" in configs and configs["num_q_inputs"]>0:
+        if not Path(init_st_qc_folder).exists():
+            Path(init_st_qc_folder).mkdir()
+        else: 
+            pass
+            #delete all previous files (consider the case where the previous iterations requested more inputs than the current one)
+            for file in Path(init_st_qc_folder).iterdir():
+                file.unlink()
+                # quantum_input_path.append(f"./{str(file)}")
+            #create new files
+            for i in range(configs["num_q_inputs"]):
+                init_st_qc = random_circuit(num_qubits=qc_og.num_qubits, depth=2, measure=False)
+                with open(f"{init_st_qc_folder}init_st_qc_{i}", "w") as f:
+                    #appends the location of the quantum circuit
+                    quantum_input_path.append(f"{init_st_qc_folder}init_st_qc_{i}")
+                    #appends the quantum circuit
+                    quantum_input.append(init_st_qc)
+                    f.write(str(qasm2.dumps(init_st_qc)))
+        #here check if oracle assessment is True: if so, create the program specification
+        if "oracle_assessment" in configs and configs["oracle_assessment"]==True:
+            if "oracle_assessment_settings" in configs:
+                print(f"Creating a program specification file for {configs["input_circuit"].split("/")[-1]} because of the presence of quantum states")
+                create_ps.main(quantum_input_path)
+                # ps_name = configs["input_circuit"].replace(".qasm", ".json").replace("/qc/","/ps/")
+                qc_name = configs["input_circuit"].split("/")[-1].replace(".qasm", ".json")
+                ps_name = "./data/ps/" + qc_name
+                configs["oracle_assessment_settings"]["program_specification"] = ps_name
+                with open("config.json", "w") as f:
+                    json.dump(configs, f, indent=4)
+
+
     result_run_circ = {}
     # if "input_states" are given, and it is not an empty list, then they have precedence over "input_types"
-    if "input_state" in configs and configs["input_state"]:
-        for in_state in configs["input_state"]:
-            print(f"==Initial state: {in_state}")
-            result_run_circ[in_state] = {}
-            for meas_basis in configs["measurements"]:
-                print(f"===Measurement basis: {meas_basis}")  
-                #creates a copy of the original quantum circuit
-                qc=qc_og.copy()
-                #buils the initial state quantum circuit
-                qc_init = build_init(in_state)
+    # if "input_state" in configs and configs["input_state"]:
+    for in_state in configs["input_state"]+quantum_input_path:
+        print(f"==Initial state: {in_state}")
+        result_run_circ[in_state] = {}
+        for meas_basis in configs["measurements"]:
+            print(f"===Measurement basis: {meas_basis}")  
+            #creates a copy of the original quantum circuit
+            qc=qc_og.copy()
+            #buils the initial state quantum circuit
+            qc_init = build_init(in_state)
 
 
-                #prefix qc_init to qc
-                if len(in_state)!= qc.num_qubits:
-                    raise ValueError(f"./psv.py -> psv: The number of input states {len(in_state)} is different than the number of qubits in the quantum circuit {qc.num_qubits}")
+            print("INITIAL STATE")
+            print(qc_init)
+            print()
+
+            #prefix qc_init to qc
+            if "init_st_qc" not in in_state and len(in_state)!= qc.num_qubits:
+                raise ValueError(f"./psv.py -> psv: The number of input states {len(in_state)} is different than the number of qubits in the quantum circuit {qc.num_qubits}")
+            else:
+                qc = qc_init.compose(qc)
+
+            # print("AFTER ADDING INITIAL STATE")
+            # print(qc)
+            # print()
+
+            # print("BEFORE ADDING MEASUREMENT")
+            # print(qc)
+            # print()
+
+            #applies the necessary changes to perform measurements in the X and Y basis, whenever needed
+            qc_meas = circuit_preparation.addMeasurements(qc, meas_basis, configs["output_type"], 0)
+
+            # print("AFTER ADDING MEASUREMENT")
+            # print(qc_meas)
+            # print()
+
+            #execute the quantum circuit and get the results
+            result_run_circ[in_state][meas_basis] = run_circ(env, 
+                                    configs["output_type"],
+                                    qc_meas, 
+                                    configs["shots"],
+                                    # configs["noise_models"],
+                                    meas_qubits,
+                                    backend)
+
+            #perform oracle assessment
+            if "oracle_assessment" in configs and configs["oracle_assessment"]==True:
+                if "oracle_assessment_settings" in configs:
+                    #create a program specification file if it doesn't exist 
+                    if configs["oracle_assessment_settings"]["program_specification"] is None or not Path(configs["oracle_assessment_settings"]["program_specification"]).exists():
+                        print(f"Creating a program specification file for {configs["input_circuit"].split("/")[-1]}")
+                        create_ps.main(quantum_input_path)
+                        # ps_name = configs["input_circuit"].replace(".qasm", ".json").replace("/qc/","/ps/")
+                        qc_name = configs["input_circuit"].split("/")[-1].replace(".qasm", ".json")
+                        ps_name = "./data/ps/" + qc_name
+                        configs["oracle_assessment_settings"]["program_specification"] = ps_name
+                        with open("config.json", "w") as f:
+                            json.dump(configs, f, indent=4)
+
+
+                    #since with real QPUs we want to store the string that allows us to fetch the results whenever we want, we need to manipulate a little bit the resultant dictionary to be in accordance with the remaining environments
+                    if env!="Sim" and env!="Noisy": #then we have a real qpu
+                        # print(f"result_run_circ:\n{result_run_circ}")
+                        result_run_circ_copy = copy.deepcopy(result_run_circ)
+                        for k,v in result_run_circ_copy[in_state][meas_basis].items():
+                            for k_,v_ in result_run_circ_copy[in_state][meas_basis][k].items():
+                                result_run_circ_copy[in_state][meas_basis][k] = v_
+
+                        # print(f"result_run_circ_copy:\n{result_run_circ_copy}")
+                    
+                    #oracle assessment
+                    # print(configs["oracle_assessment_settings"]["program_specification"])
+                    result = oracle_assessment(
+                        environment=env,
+                        output_type=configs["output_type"],
+                        in_state=in_state, 
+                        shots=configs["shots"],
+                        ps_file=configs["oracle_assessment_settings"]["program_specification"], 
+                        woo_bool=configs["oracle_assessment_settings"]["WOO"], 
+                        stat_method=configs["oracle_assessment_settings"]["statistical_methods"],
+                        metric_method=configs["oracle_assessment_settings"]["comparison_metrics"],
+                        stopatff=configs["oracle_assessment_settings"]["stopAtFF"],
+                        threshold=configs["oracle_assessment_settings"]["threshold"],
+                        result=result_run_circ[in_state][meas_basis] if env in ["Sim", "Noisy"] else result_run_circ_copy[in_state][meas_basis],
+                        meas_basis=meas_basis)
+
+                    for k,v in result.items():
+                        print("-----------------")
+                        print(k)
+                        print(v)
+                    print("-----------------\n\n")
                 else:
-                    qc = qc_init.compose(qc)
+                    raise ValueError("The key \"oracle_assessment_settings\" is not defined in \"config.json\"")
+            else: #display the results if oracle_assessment is not present in config.json
+                print("Displaying the results obtained from running the quantum test")
+                print(result_run_circ)
 
-                # print("BEFORE ADDING MEASUREMENT")
-                # print(qc)
-                # print()
+    #name of the output file
+    name_output = configs["input_circuit"].split("/")[-1].replace(".qasm",".json")
 
-                #applies the necessary changes to perform measurements in the X and Y basis, whenever needed
-                qc_meas = circuit_preparation.addMeasurements(qc, meas_basis, configs["output_type"], 0)
-
-                # print("AFTER ADDING MEASUREMENT")
-                # print(qc_meas)
-                # print()
-
-                #execute the quantum circuit and get the results
-                result_run_circ[in_state][meas_basis] = run_circ(env, 
-                                        configs["output_type"],
-                                        qc_meas, 
-                                        configs["shots"],
-                                        # configs["noise_models"],
-                                        meas_qubits,
-                                        backend)
-
-                #perform oracle assessment
-                if "oracle_assessment" in configs and configs["oracle_assessment"]==True:
-                    if "oracle_assessment_settings" in configs:
-                        #create a program specification file if it doesn't exist
-                        if configs["oracle_assessment_settings"]["program_specification"] is None or not Path(configs["oracle_assessment_settings"]["program_specification"]).exists():
-                            print(f"Creating a program specification file for {configs["input_circuit"].split("/")[-1]}")
-                            create_ps.main()
-                            # ps_name = configs["input_circuit"].replace(".qasm", ".json").replace("/qc/","/ps/")
-                            qc_name = configs["input_circuit"].split("/")[-1].replace(".qasm", ".json")
-                            ps_name = "./data/ps/" + qc_name
-                            configs["oracle_assessment_settings"]["program_specification"] = ps_name
-                            with open("config.json", "w") as f:
-                                json.dump(configs, f, indent=4)
-
-
-                        #since with real QPUs we want to store the string that allows us to fetch the results whenever we want, we need to manipulate a little bit the resultant dictionary to be in accordance with the remaining environments
-                        if env!="Sim" and env!="Noisy": #then we have a real qpu
-                            # print(f"result_run_circ:\n{result_run_circ}")
-                            result_run_circ_copy = copy.deepcopy(result_run_circ)
-                            for k,v in result_run_circ_copy[in_state][meas_basis].items():
-                                for k_,v_ in result_run_circ_copy[in_state][meas_basis][k].items():
-                                    result_run_circ_copy[in_state][meas_basis][k] = v_
-
-                            # print(f"result_run_circ_copy:\n{result_run_circ_copy}")
-                        
-                        #oracle assessment
-                        # print(configs["oracle_assessment_settings"]["program_specification"])
-                        result = oracle_assessment(
-                            environment=env,
-                            output_type=configs["output_type"],
-                            in_state=in_state, 
-                            shots=configs["shots"],
-                            ps_file=configs["oracle_assessment_settings"]["program_specification"], 
-                            woo_bool=configs["oracle_assessment_settings"]["WOO"], 
-                            stat_method=configs["oracle_assessment_settings"]["statistical_methods"],
-                            metric_method=configs["oracle_assessment_settings"]["comparison_metrics"],
-                            stopatff=configs["oracle_assessment_settings"]["stopAtFF"],
-                            threshold=configs["oracle_assessment_settings"]["threshold"],
-                            result=result_run_circ[in_state][meas_basis] if env in ["Sim", "Noisy"] else result_run_circ_copy[in_state][meas_basis],
-                            meas_basis=meas_basis)
-
-                        for k,v in result.items():
-                            print("-----------------")
-                            print(k)
-                            print(v)
-                        print("-----------------\n\n")
-                    else:
-                        raise ValueError("The key \"oracle_assessment_settings\" is not defined in \"config.json\"")
-                else: #display the results if oracle_assessment is not present in config.json
-                    print("Displaying the results obtained from running the quantum test")
-                    print(result_run_circ)
-
-        #name of the output file
-        name_output = configs["input_circuit"].split("/")[-1].replace(".qasm",".json")
-
-        if "State" not in configs["output_type"]:
-            with open("./"+str(output_folder)+"/"+name_output, "w") as f:
-                json.dump(result_run_circ, f, indent=4)
-        else:
-            with h5py.File("./"+str(output_folder)+"/"+name_output.replace(".json",".h5"), "w") as f:
-                if env in ["Sim", "Noisy"]:
-                    for k, v in result_run_circ.items():
-                        # print(f"{k} -> {v}")
-                        for k_, v_ in v.items():
-                            # print(f"\t{k_} -> {v_["State"]}")
-                            f.create_dataset(k+":"+k_, data=v_["State"])
-                else:
-                    print("With real QPUs no quantum state is retrieved, hence no file is created")
+    if "State" not in configs["output_type"]:
+        with open("./"+str(output_folder)+"/"+name_output, "w") as f:
+            json.dump(result_run_circ, f, indent=4)
+    else:
+        with h5py.File("./"+str(output_folder)+"/"+name_output.replace(".json",".h5"), "w") as f:
+            if env in ["Sim", "Noisy"]:
+                for k, v in result_run_circ.items():
+                    # print(f"{k} -> {v}")
+                    for k_, v_ in v.items():
+                        # print(f"\t{k_} -> {v_["State"]}")
+                        f.create_dataset(k+":"+k_, data=v_["State"])
+            else:
+                print("With real QPUs no quantum state is retrieved, hence no file is created")
     
     #if "input_states" is not given or it is empty, then we execute the logic of Eñaut
     #note that there is only one quantum program to be executed
-    else:
-        run_aux(qc_og, configs, env, backend, output_folder)
+    # else:
+    #     run_aux(qc_og, configs, env, backend, output_folder)
         

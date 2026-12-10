@@ -1,0 +1,6 @@
+OPENQASM 2.0;
+include "qelib1.inc";
+qreg q[2];
+h q[1];
+sx q[0];
+p(4.057628473437114) q[1];

@@ -1,18 +1,15 @@
 {
-    "input_types": [
-        "C",
-        "Q"
+    "input_state": [
+        "00"
     ],
-    "num_inputs": 4,
+    "num_q_inputs": 2,
     "measurements": [
         "Z"
     ],
     "output_type": "Prob",
     "shots": 1024,
     "environment": [
-        "Sim",
-        "Noisy",
-        "IBM"
+        "Sim"
     ],
     "noise_models": [
         "fake_perth",
@@ -20,9 +17,6 @@
     ],
     "save": true,
     "verbose": true,
-    "input_state": [
-        "00"
-    ],
     "input_circuit": "./data/qc/ent.qasm",
     "results_path": "./data/results/",
     "oracle_assessment": true,

@@ -18,7 +18,10 @@ The noisy program specification is created under a noise model, hence its aim is
 """
 
 #generate a program specification for all possible classical inputs and prints the output in a given file
-def generate_ps(qc_file:str, ps:str, environment:str, noise_models:list[str]):
+def generate_ps(qc_file:str, ps:str, environment:str, q_in: list, noise_models:list[str]):
+    """
+    q_in: list composed of the path of initial quantum states, in qasm, randomly generated
+    """
     qc = QuantumCircuit.from_qasm_file(qc_file)
 
     qc_name = qc_file.split("/")[-1]
@@ -48,7 +51,7 @@ def generate_ps(qc_file:str, ps:str, environment:str, noise_models:list[str]):
         results["Exp"] = {}
         results["State"] = qc_h5
         with h5py.File(qc_h5, "w") as f:
-            for st in init_states:
+            for st in init_states+q_in:
                 results["Prob"][st] = {}
                 results["Exp"][st] = {}
                 # print(st)
@@ -75,7 +78,10 @@ def generate_ps(qc_file:str, ps:str, environment:str, noise_models:list[str]):
                     #-----------------------
                     #little-endian 
                     #-----------------------
-                    state_result = Statevector.from_label(str(st)).evolve(qc_meas)
+                    if "init_st_qc" not in st:
+                        state_result = Statevector.from_label(str(st)).evolve(qc_meas) 
+                    else: 
+                        state_result = Statevector.from_instruction(QuantumCircuit.from_qasm_file(st)).evolve(qc_meas)
                     probabilities = state_result.probabilities_dict(qargs=meas_qubits)
                     #-----------------------
                     results["Prob"][st][meas] = {outcome: float(prob) for outcome, prob in probabilities.items() if prob > 1e-12}
@@ -175,7 +181,10 @@ def generate_ps(qc_file:str, ps:str, environment:str, noise_models:list[str]):
 
 
 
-def main():
+def main(q_in:list=None):
+    """
+    q_in: list composed of the path of initial quantum states, in qasm, randomly generated
+    """
     if not Path("./data/ps/hdf5/").exists():
         Path("./data/ps/hdf5/").mkdir()
 
@@ -188,6 +197,7 @@ def main():
     generate_ps(configs["input_circuit"], 
                 ps_name, 
                 configs["environment"],
+                q_in,
                 configs["noise_models"])
 
 # main()
