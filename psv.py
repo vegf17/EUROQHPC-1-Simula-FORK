@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 import copy
 
-import create_ps
+import create_ps 
 
 from init_state import build_init
 from sel_qpu import login_qpu
@@ -376,7 +376,8 @@ def psv(configs:dict, env:str, backend, noise_model):
                     f.write(str(qasm2.dumps(init_st_qc)))
         #here check if oracle assessment is True: if so, create the program specification
         if "oracle_assessment" in configs and configs["oracle_assessment"]==True:
-            if "oracle_assessment_settings" in configs:
+            if ("oracle_assessment_settings" in configs and 
+                not "_mut_" in configs["input_circuit"].split("/")[-1]):
                 print(f"Creating a program specification file for {configs["input_circuit"].split("/")[-1]} because of the presence of quantum states")
                 create_ps.main(quantum_input_path)
                 # ps_name = configs["input_circuit"].replace(".qasm", ".json").replace("/qc/","/ps/")
@@ -439,7 +440,9 @@ def psv(configs:dict, env:str, backend, noise_model):
             if "oracle_assessment" in configs and configs["oracle_assessment"]==True:
                 if "oracle_assessment_settings" in configs:
                     #create a program specification file if it doesn't exist 
-                    if configs["oracle_assessment_settings"]["program_specification"] is None or not Path(configs["oracle_assessment_settings"]["program_specification"]).exists():
+                    if (configs["oracle_assessment_settings"]["program_specification"] is None or 
+                        not Path(configs["oracle_assessment_settings"]["program_specification"]).exists() or
+                        not "_mut_" in configs["input_circuit"].split("/")[-1]):
                         print(f"Creating a program specification file for {configs["input_circuit"].split("/")[-1]}")
                         create_ps.main(quantum_input_path)
                         # ps_name = configs["input_circuit"].replace(".qasm", ".json").replace("/qc/","/ps/")

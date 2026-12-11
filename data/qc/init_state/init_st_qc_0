@@ -1,6 +1,7 @@
 OPENQASM 2.0;
 include "qelib1.inc";
+gate xx_plus_yy(param0,param1) q0,q1 { rz(param1) q0; sdg q1; sx q1; s q1; s q0; cx q1,q0; ry((-0.5)*param0) q1; ry((-0.5)*param0) q0; cx q1,q0; sdg q0; sdg q1; sxdg q1; s q1; rz(-param1) q0; }
+gate ryy(param0) q0,q1 { sxdg q0; sxdg q1; cx q0,q1; rz(param0) q1; cx q0,q1; sx q0; sx q1; }
 qreg q[2];
-h q[1];
-sx q[0];
-p(4.057628473437114) q[1];
+xx_plus_yy(1.7042043254713612,5.574956992812044) q[1],q[0];
+ryy(4.316939441056387) q[1],q[0];

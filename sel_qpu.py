@@ -35,8 +35,8 @@ def login_qpu(qpu:str):
         #     Path(f"./data/results/IBM/{backend.name}").mkdir(parents=True)
             # output_folder = Path(f"./data/results/IBM/{backend.name}")
         
-        return FakeAlgiers()
-        # return backend
+        # return FakeAlgiers()
+        return backend
     
     elif qpu=="VLQ":
         pass

@@ -1,0 +1,645 @@
+data/ps/ae_indep_qiskit_2.json --> data/qc/ae_indep_qiskit_2.qasm
+Sim
+=Executing PSV
+Creating a program specification file for ae_indep_qiskit_2.qasm because of the presence of quantum states
+Created PS for ./data/ps/ae_indep_qiskit_2.json
+==Initial state: 00
+===Measurement basis: Z
+INITIAL STATE
+     
+q_0: 
+     
+q_1: 
+     
+
+Creating a program specification file for ae_indep_qiskit_2.qasm
+Created PS for ./data/ps/ae_indep_qiskit_2.json
+====Oracle assessment for Prob
+	Executing WOO
+	Executing BIN
+		Skipped the Binomial test
+	Executing MULT
+		Unable to calculate the multinomial due to large numbers
+	Executing CHI-SQ
+	Executing G-TEST
+	Executing TRACE
+		The metric TRACE is either not defined or not suitable for Prob
+	Executing FIDELITY
+		The metric FIDELITY is either not defined or not suitable for Prob
+	Executing HELLINGER
+	Executing JENSEN-SHANNON
+-----------------
+WOO
+('Pass', {'ae_indep_qiskit_2': {'01': 'Pass', '11': 'Pass', '00': 'Pass', '10': 'Pass'}})
+-----------------
+BIN
+None
+-----------------
+MULT
+None
+-----------------
+CHI-SQ
+('Pass', 'Conclusion: No statistically significant difference from the hypothesized distribution at the 5.0% significance level.\nFail to reject H0: True', {'statistic': np.float64(4.410169813368064), 'pvalue': np.float64(0.2204442598528988)})
+-----------------
+G-TEST
+('Pass', 'Conclusion: No statistically significant difference from the hypothesized distribution at the 5.0% significance level.\nFail to reject H0: True', {'statistic': np.float64(4.2290414812449795), 'pvalue': np.float64(0.2377703188311936)})
+-----------------
+TRACE
+None
+-----------------
+FIDELITY
+None
+-----------------
+HELLINGER
+('Pass', 'The Hellinger distance is bellow the defined threshold value', {'hell_dist': np.float64(0.022491116711924174)})
+-----------------
+JENSEN-SHANNON
+('Pass', 'The Jensen-Shannon distance is bellow the defined threshold value', {'js_dist_dist': np.float64(0.0270090239831719)})
+-----------------
+
+
+==Initial state: ./data/qc/init_state/init_st_qc_0
+===Measurement basis: Z
+INITIAL STATE
+     ┌──────────────┐        
+q_0: ┤1             ├────────
+     │  Rzx(4.9887) │┌──────┐
+q_1: ┤0             ├┤ √Xdg ├
+     └──────────────┘└──────┘
+
+Creating a program specification file for ae_indep_qiskit_2.qasm
+Created PS for ./data/ps/ae_indep_qiskit_2.json
+====Oracle assessment for Prob
+	Executing WOO
+	Executing BIN
+		Skipped the Binomial test
+	Executing MULT
+		Unable to calculate the multinomial due to large numbers
+	Executing CHI-SQ
+	Executing G-TEST
+	Executing TRACE
+		The metric TRACE is either not defined or not suitable for Prob
+	Executing FIDELITY
+		The metric FIDELITY is either not defined or not suitable for Prob
+	Executing HELLINGER
+	Executing JENSEN-SHANNON
+-----------------
+WOO
+('Pass', {'ae_indep_qiskit_2': {'10': 'Pass', '00': 'Pass', '11': 'Pass', '01': 'Pass'}})
+-----------------
+BIN
+None
+-----------------
+MULT
+None
+-----------------
+CHI-SQ
+('Pass', 'Conclusion: No statistically significant difference from the hypothesized distribution at the 5.0% significance level.\nFail to reject H0: True', {'statistic': np.float64(4.450878944815547), 'pvalue': np.float64(0.21671384566955046)})
+-----------------
+G-TEST
+('Pass', 'Conclusion: No statistically significant difference from the hypothesized distribution at the 5.0% significance level.\nFail to reject H0: True', {'statistic': np.float64(4.6135757596042675), 'pvalue': np.float64(0.20238057297871312)})
+-----------------
+TRACE
+None
+-----------------
+FIDELITY
+None
+-----------------
+HELLINGER
+('Pass', 'The Hellinger distance is bellow the defined threshold value', {'hell_dist': np.float64(0.023961381732804616)})
+-----------------
+JENSEN-SHANNON
+('Pass', 'The Jensen-Shannon distance is bellow the defined threshold value', {'js_dist_dist': np.float64(0.028771311305413882)})
+-----------------
+
+
+=Executing TOOLS
+Creating a program specification file for ae_indep_qiskit_2.qasm
+
+-------------------------------------------
+-------------------------------------------
+data/ps/swap_test.json --> data/qc/swap_test.qasm
+Sim
+=Executing PSV
+Creating a program specification file for swap_test.qasm because of the presence of quantum states
+Created PS for ./data/ps/swap_test.json
+==Initial state: 000
+===Measurement basis: Z
+INITIAL STATE
+     
+q_0: 
+     
+q_1: 
+     
+q_2: 
+     
+
+Creating a program specification file for swap_test.qasm
+Created PS for ./data/ps/swap_test.json
+====Oracle assessment for Prob
+	Executing WOO
+	Executing BIN
+		Skipped the Binomial test
+	Executing MULT
+		Unable to calculate the multinomial due to large numbers
+	Executing CHI-SQ
+	Executing G-TEST
+	Executing TRACE
+		The metric TRACE is either not defined or not suitable for Prob
+	Executing FIDELITY
+		The metric FIDELITY is either not defined or not suitable for Prob
+	Executing HELLINGER
+	Executing JENSEN-SHANNON
+-----------------
+WOO
+('Fail', {'swap_test': {'100': 'Fail'}})
+-----------------
+BIN
+None
+-----------------
+MULT
+None
+-----------------
+CHI-SQ
+('Fail', 'Conclusion: An outcome impossible under the null hypothesis was observed')
+-----------------
+G-TEST
+('Fail', 'Conclusion: An outcome impossible under the null hypothesis was observed')
+-----------------
+TRACE
+None
+-----------------
+FIDELITY
+None
+-----------------
+HELLINGER
+('Fail', 'The Hellinger distance is above the defined threshold value', {'hell_dist': np.float64(0.9999999999999998)})
+-----------------
+JENSEN-SHANNON
+('Fail', 'The Jensen-Shannon distance is above the defined threshold value', {'js_dist_dist': np.float64(1.0)})
+-----------------
+
+
+==Initial state: ./data/qc/init_state/init_st_qc_0
+===Measurement basis: Z
+INITIAL STATE
+                      
+q_0: ─■─────────────X─
+      │U1(0.61861)  │ 
+q_1: ─■─────────────X─
+         ┌───┐      │ 
+q_2: ────┤ Z ├──────■─
+         └───┘        
+
+Creating a program specification file for swap_test.qasm
+Created PS for ./data/ps/swap_test.json
+====Oracle assessment for Prob
+	Executing WOO
+	Executing BIN
+		Skipped the Binomial test
+	Executing MULT
+		Unable to calculate the multinomial due to large numbers
+	Executing CHI-SQ
+	Executing G-TEST
+	Executing TRACE
+		The metric TRACE is either not defined or not suitable for Prob
+	Executing FIDELITY
+		The metric FIDELITY is either not defined or not suitable for Prob
+	Executing HELLINGER
+	Executing JENSEN-SHANNON
+-----------------
+WOO
+('Fail', {'swap_test': {'100': 'Fail'}})
+-----------------
+BIN
+None
+-----------------
+MULT
+None
+-----------------
+CHI-SQ
+('Fail', 'Conclusion: An outcome impossible under the null hypothesis was observed')
+-----------------
+G-TEST
+('Fail', 'Conclusion: An outcome impossible under the null hypothesis was observed')
+-----------------
+TRACE
+None
+-----------------
+FIDELITY
+None
+-----------------
+HELLINGER
+('Fail', 'The Hellinger distance is above the defined threshold value', {'hell_dist': np.float64(0.9999999999999998)})
+-----------------
+JENSEN-SHANNON
+('Fail', 'The Jensen-Shannon distance is above the defined threshold value', {'js_dist_dist': np.float64(1.0)})
+-----------------
+
+
+=Executing TOOLS
+Creating a program specification file for swap_test.qasm
+
+-------------------------------------------
+-------------------------------------------
+data/ps/swap_test.json --> data/qc/swap_test_mut_1.qasm
+Sim
+=Executing PSV
+==Initial state: 000
+===Measurement basis: Z
+INITIAL STATE
+     
+q_0: 
+     
+q_1: 
+     
+q_2: 
+     
+
+====Oracle assessment for Prob
+	Executing WOO
+	Executing BIN
+		Skipped the Binomial test
+	Executing MULT
+		Unable to calculate the multinomial due to large numbers
+	Executing CHI-SQ
+	Executing G-TEST
+	Executing TRACE
+		The metric TRACE is either not defined or not suitable for Prob
+	Executing FIDELITY
+		The metric FIDELITY is either not defined or not suitable for Prob
+	Executing HELLINGER
+	Executing JENSEN-SHANNON
+-----------------
+WOO
+('Fail', {'swap_test': {'001': 'Fail'}})
+-----------------
+BIN
+None
+-----------------
+MULT
+None
+-----------------
+CHI-SQ
+('Fail', 'Conclusion: An outcome impossible under the null hypothesis was observed')
+-----------------
+G-TEST
+('Fail', 'Conclusion: An outcome impossible under the null hypothesis was observed')
+-----------------
+TRACE
+None
+-----------------
+FIDELITY
+None
+-----------------
+HELLINGER
+('Fail', 'The Hellinger distance is above the defined threshold value', {'hell_dist': np.float64(0.9999999999999998)})
+-----------------
+JENSEN-SHANNON
+('Fail', 'The Jensen-Shannon distance is above the defined threshold value', {'js_dist_dist': np.float64(0.9999999999999999)})
+-----------------
+
+
+==Initial state: ./data/qc/init_state/init_st_qc_0
+===Measurement basis: Z
+INITIAL STATE
+      ┌──────┐               
+q_0: ─┤ √Xdg ├──■────────────
+     ┌┴──────┴┐ │ZZ(0.15363) 
+q_1: ┤0       ├─■────────────
+     │  Iswap │    ┌───┐     
+q_2: ┤1       ├────┤ Z ├─────
+     └────────┘    └───┘     
+
+====Oracle assessment for Prob
+	Executing WOO
+	Executing BIN
+		Skipped the Binomial test
+	Executing MULT
+		Unable to calculate the multinomial due to large numbers
+	Executing CHI-SQ
+	Executing G-TEST
+	Executing TRACE
+		The metric TRACE is either not defined or not suitable for Prob
+	Executing FIDELITY
+		The metric FIDELITY is either not defined or not suitable for Prob
+	Executing HELLINGER
+	Executing JENSEN-SHANNON
+-----------------
+WOO
+('Fail', {'swap_test': {'010': 'Fail'}})
+-----------------
+BIN
+None
+-----------------
+MULT
+None
+-----------------
+CHI-SQ
+('Fail', 'Conclusion: An outcome impossible under the null hypothesis was observed')
+-----------------
+G-TEST
+('Fail', 'Conclusion: An outcome impossible under the null hypothesis was observed')
+-----------------
+TRACE
+None
+-----------------
+FIDELITY
+None
+-----------------
+HELLINGER
+('Fail', 'The Hellinger distance is above the defined threshold value', {'hell_dist': np.float64(0.9999999999999998)})
+-----------------
+JENSEN-SHANNON
+('Fail', 'The Jensen-Shannon distance is above the defined threshold value', {'js_dist_dist': np.float64(1.0)})
+-----------------
+
+
+=Executing TOOLS
+
+Executing Quito
+partial
+IC
+fail for woo
+	The total run time is 0.00s.
+	The execution time of the quantum program is 0.21s.
+	The execution time of the quantum program is 0.21s.
+
+Executing QuCat
+	The number of test cases:4
+	The total running time is 0.1305398941040039s.
+
+Executing QuSBT
+tools/qusbt/data/swap_test.ini
+data/qc
+
+
+Computing time: $0.25931811332702637
+Files swap_test_mut_1_result.xlsx and swap_test_mut_1TEST.py are generated.
+
+Executing QOPS
+threshold reached
+0.5959278759826683 {'IZI': 0.5385787394018541, 'IZZ': 0.3719876241620612, 'ZZZ': 0.11169625485533652, 'ZIZ': 0.951649280563405, 'ZZI': 0.568179570619436, 'ZII': 0.45362696314332607, 'IIZ': 0.19008138707668976}
+
+
+-------------------------------------------
+-------------------------------------------
+data/ps/ent.json --> data/qc/ent_mut_1.qasm
+Sim
+=Executing PSV
+==Initial state: 00
+===Measurement basis: Z
+INITIAL STATE
+     
+q_0: 
+     
+q_1: 
+     
+
+====Oracle assessment for Prob
+	Executing WOO
+	Executing BIN
+	Executing MULT
+		Unable to calculate the multinomial due to large numbers
+	Executing CHI-SQ
+	Executing G-TEST
+	Executing TRACE
+		The metric TRACE is either not defined or not suitable for Prob
+	Executing FIDELITY
+		The metric FIDELITY is either not defined or not suitable for Prob
+	Executing HELLINGER
+	Executing JENSEN-SHANNON
+-----------------
+WOO
+('Fail', {'ent': {'01': 'Fail'}})
+-----------------
+BIN
+('Pass', 'Conclusion (assuming 00 to be the successful state): No statistically significant difference from the hypothesized distribution at the 5.0% significance level.\nFail to reject H0: True', {'statistic': 0.4951171875, 'pvalue': np.float64(0.7785348473599671)})
+-----------------
+MULT
+None
+-----------------
+CHI-SQ
+('Fail', 'Conclusion: An outcome impossible under the null hypothesis was observed')
+-----------------
+G-TEST
+('Fail', 'Conclusion: An outcome impossible under the null hypothesis was observed')
+-----------------
+TRACE
+None
+-----------------
+FIDELITY
+None
+-----------------
+HELLINGER
+('Fail', 'The Hellinger distance is above the defined threshold value', {'hell_dist': np.float64(0.7088352389640111)})
+-----------------
+JENSEN-SHANNON
+('Fail', 'The Jensen-Shannon distance is above the defined threshold value', {'js_dist_dist': np.float64(0.7088371093637776)})
+-----------------
+
+
+==Initial state: ./data/qc/init_state/init_st_qc_0
+===Measurement basis: Z
+INITIAL STATE
+     ┌───────────┐                                
+q_0: ┤ P(5.1726) ├───────────────■────────────────
+     └──┬─────┬──┘┌──────────────┴───────────────┐
+q_1: ───┤ Tdg ├───┤ U(4.2344,4.1716,6.153,5.434) ├
+        └─────┘   └──────────────────────────────┘
+
+====Oracle assessment for Prob
+	Executing WOO
+	Executing BIN
+
+-------------------------------------------
+-------------------------------------------
+data/ps/ent.json --> data/qc/ent_mut_2.qasm
+Sim
+=Executing PSV
+==Initial state: 00
+===Measurement basis: Z
+INITIAL STATE
+     
+q_0: 
+     
+q_1: 
+     
+
+====Oracle assessment for Prob
+	Executing WOO
+	Executing BIN
+	Executing MULT
+		Unable to calculate the multinomial due to large numbers
+	Executing CHI-SQ
+	Executing G-TEST
+	Executing TRACE
+		The metric TRACE is either not defined or not suitable for Prob
+	Executing FIDELITY
+		The metric FIDELITY is either not defined or not suitable for Prob
+	Executing HELLINGER
+	Executing JENSEN-SHANNON
+-----------------
+WOO
+('Pass', {'ent': {'11': 'Pass', '00': 'Pass'}})
+-----------------
+BIN
+('Fail', 'Conclusion (assuming 00 to be the successful state): There is statistically significant difference from the hypothesized distribution at the 5.0% significance level.\nFail to reject H0: False', {'statistic': 0.767578125, 'pvalue': np.float64(6.19285046929581e-69)})
+-----------------
+MULT
+None
+-----------------
+CHI-SQ
+('Fail', 'Conclusion: There is statistically significant difference from the hypothesized distribution at the 5.0% significance level.\nFail to reject H0: False', {'statistic': np.float64(293.26562500000006), 'pvalue': np.float64(9.660946391644375e-66)})
+-----------------
+G-TEST
+('Fail', 'Conclusion: There is statistically significant difference from the hypothesized distribution at the 5.0% significance level.\nFail to reject H0: False', {'statistic': np.float64(309.1680862854232), 'pvalue': np.float64(3.314761358788522e-69)})
+-----------------
+TRACE
+None
+-----------------
+FIDELITY
+None
+-----------------
+HELLINGER
+('Fail', 'The Hellinger distance is above the defined threshold value', {'hell_dist': np.float64(0.19898651679866375)})
+-----------------
+JENSEN-SHANNON
+('Fail', 'The Jensen-Shannon distance is above the defined threshold value', {'js_dist_dist': np.float64(0.2379360966827225)})
+-----------------
+
+
+==Initial state: ./data/qc/init_state/init_st_qc_0
+===Measurement basis: Z
+INITIAL STATE
+     ┌───┐┌─────────────────────────────┐
+q_0: ┤ X ├┤1                            ├
+     └─┬─┘│  Xx_plus_yy(0.72167,1.8441) │
+q_1: ──■──┤0                            ├
+          └─────────────────────────────┘
+
+====Oracle assessment for Prob
+	Executing WOO
+	Executing BIN
+
+-------------------------------------------
+-------------------------------------------
+data/ps/ent.json --> data/qc/ent.qasm
+Sim
+=Executing PSV
+Creating a program specification file for ent.qasm because of the presence of quantum states
+Created PS for ./data/ps/ent.json
+==Initial state: 00
+===Measurement basis: Z
+INITIAL STATE
+     
+q_0: 
+     
+q_1: 
+     
+
+Creating a program specification file for ent.qasm
+Created PS for ./data/ps/ent.json
+====Oracle assessment for Prob
+	Executing WOO
+	Executing BIN
+	Executing MULT
+		Unable to calculate the multinomial due to large numbers
+	Executing CHI-SQ
+	Executing G-TEST
+	Executing TRACE
+		The metric TRACE is either not defined or not suitable for Prob
+	Executing FIDELITY
+		The metric FIDELITY is either not defined or not suitable for Prob
+	Executing HELLINGER
+	Executing JENSEN-SHANNON
+-----------------
+WOO
+('Pass', {'ent': {'00': 'Pass', '11': 'Pass'}})
+-----------------
+BIN
+('Pass', 'Conclusion (assuming 00 to be the successful state): No statistically significant difference from the hypothesized distribution at the 5.0% significance level.\nFail to reject H0: True', {'statistic': 0.4921875, 'pvalue': np.float64(0.63926966018218)})
+-----------------
+MULT
+None
+-----------------
+CHI-SQ
+('Pass', 'Conclusion: No statistically significant difference from the hypothesized distribution at the 5.0% significance level.\nFail to reject H0: True', {'statistic': np.float64(0.25000000000000006), 'pvalue': np.float64(0.6170750774519739)})
+-----------------
+G-TEST
+('Pass', 'Conclusion: No statistically significant difference from the hypothesized distribution at the 5.0% significance level.\nFail to reject H0: True', {'statistic': np.float64(0.25001017352003885), 'pvalue': np.float64(0.6170679140557557)})
+-----------------
+TRACE
+None
+-----------------
+FIDELITY
+None
+-----------------
+HELLINGER
+('Pass', 'The Hellinger distance is bellow the defined threshold value', {'hell_dist': np.float64(0.00552448248525694)})
+-----------------
+JENSEN-SHANNON
+('Pass', 'The Jensen-Shannon distance is bellow the defined threshold value', {'js_dist_dist': np.float64(0.006635562829202683)})
+-----------------
+
+
+==Initial state: ./data/qc/init_state/init_st_qc_0
+===Measurement basis: Z
+INITIAL STATE
+     ┌───────────────────────────┐┌──────────────┐
+q_0: ┤1                          ├┤1             ├
+     │  Xx_plus_yy(1.7042,5.575) ││  Ryy(4.3169) │
+q_1: ┤0                          ├┤0             ├
+     └───────────────────────────┘└──────────────┘
+
+Creating a program specification file for ent.qasm
+Created PS for ./data/ps/ent.json
+====Oracle assessment for Prob
+	Executing WOO
+	Executing BIN
+		Skipped the Binomial test
+	Executing MULT
+		Unable to calculate the multinomial due to large numbers
+	Executing CHI-SQ
+	Executing G-TEST
+	Executing TRACE
+		The metric TRACE is either not defined or not suitable for Prob
+	Executing FIDELITY
+		The metric FIDELITY is either not defined or not suitable for Prob
+	Executing HELLINGER
+	Executing JENSEN-SHANNON
+-----------------
+WOO
+('Pass', {'ent': {'01': 'Pass', '11': 'Pass', '10': 'Pass', '00': 'Pass'}})
+-----------------
+BIN
+None
+-----------------
+MULT
+None
+-----------------
+CHI-SQ
+('Pass', 'Conclusion: No statistically significant difference from the hypothesized distribution at the 5.0% significance level.\nFail to reject H0: True', {'statistic': np.float64(2.910349919763982), 'pvalue': np.float64(0.40565498807662637)})
+-----------------
+G-TEST
+('Pass', 'Conclusion: No statistically significant difference from the hypothesized distribution at the 5.0% significance level.\nFail to reject H0: True', {'statistic': np.float64(2.837182037887004), 'pvalue': np.float64(0.41741561098970004)})
+-----------------
+TRACE
+None
+-----------------
+FIDELITY
+None
+-----------------
+HELLINGER
+('Pass', 'The Hellinger distance is bellow the defined threshold value', {'hell_dist': np.float64(0.018495561982742832)})
+-----------------
+JENSEN-SHANNON
+('Pass', 'The Jensen-Shannon distance is bellow the defined threshold value', {'js_dist_dist': np.float64(0.02221319537783408)})
+-----------------
+
+
+=Executing TOOLS
+Creating a program specification file for ent.qasm
+
+-------------------------------------------
+-------------------------------------------

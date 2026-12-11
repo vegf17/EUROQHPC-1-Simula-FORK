@@ -7,7 +7,7 @@ from tools.qusbt import wrapper_qusbt
 from tools.qops import wrapper_qops
 from noise_models.noise_model_select import sel_noise_model
 
-import create_ps
+import create_ps 
 
 def path_result_folder(result_path:str, tool:str, env:str, backend:str, noise_model:str):
     tool_results_folder = f"{result_path}{tool}"
@@ -35,7 +35,9 @@ def select_tool(args, configs:dict, env:str, backend:str, noise_model, noise_mod
         if configs["oracle_assessment"]==True:
             if "oracle_assessment_settings" in configs:
                 #create a program specification file if it doesn't exist
-                if configs["oracle_assessment_settings"]["program_specification"] is None or not Path(configs["oracle_assessment_settings"]["program_specification"]).exists():
+                if (configs["oracle_assessment_settings"]["program_specification"] is None or 
+                    not Path(configs["oracle_assessment_settings"]["program_specification"]).exists() or 
+                    not "_mut_" in configs["input_circuit"].split("/")[-1]):
                     print(f"Creating a program specification file for {configs["input_circuit"].split("/")[-1]}")
                     create_ps.main()
                     ps_name = configs["input_circuit"].replace(".qasm", ".json").replace("/qc/","/ps/")

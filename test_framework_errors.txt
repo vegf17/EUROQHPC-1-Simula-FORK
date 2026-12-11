@@ -1,0 +1,124 @@
+data/ps/ae_indep_qiskit_2.json --> data/qc/ae_indep_qiskit_2.qasm
+[12-11 11:59:07;W] Error importing in API mode: ImportError("dlopen(/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/.venv/lib/python3.12/site-packages/_rinterface_cffi_api.abi3.so, 0x0002): Library not loaded: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.dylib\n  Referenced from: <86B86B1E-7DF6-31B4-B268-6E9052BD3C4C> /Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/.venv/lib/python3.12/site-packages/_rinterface_cffi_api.abi3.so\n  Reason: tried: '/Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.dylib' (no such file), '/Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.dylib' (no such file)")
+[12-11 11:59:07;W] Trying to import in ABI mode.
+Traceback (most recent call last):
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/main.py", line 150, in <module>
+    start(args)
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/main.py", line 84, in start
+    run_tool(args, configs, env, backend)
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/main.py", line 47, in run_tool
+    tools_select.select_tool(args, configs, env, backend, noise_model, noise_model_dict)
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/tools/tools_select.py", line 42, in select_tool
+    create_ps.main()
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/create_ps.py", line 197, in main
+    generate_ps(configs["input_circuit"], 
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/create_ps.py", line 54, in generate_ps
+    for st in init_states+q_in:
+              ~~~~~~~~~~~^~~~~
+TypeError: can only concatenate list (not "NoneType") to list
+
+-------------------------------------------
+-------------------------------------------
+data/ps/swap_test.json --> data/qc/swap_test.qasm
+[12-11 11:59:12;W] Error importing in API mode: ImportError("dlopen(/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/.venv/lib/python3.12/site-packages/_rinterface_cffi_api.abi3.so, 0x0002): Library not loaded: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.dylib\n  Referenced from: <86B86B1E-7DF6-31B4-B268-6E9052BD3C4C> /Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/.venv/lib/python3.12/site-packages/_rinterface_cffi_api.abi3.so\n  Reason: tried: '/Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.dylib' (no such file), '/Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.dylib' (no such file)")
+[12-11 11:59:12;W] Trying to import in ABI mode.
+Traceback (most recent call last):
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/main.py", line 150, in <module>
+    start(args)
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/main.py", line 84, in start
+    run_tool(args, configs, env, backend)
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/main.py", line 47, in run_tool
+    tools_select.select_tool(args, configs, env, backend, noise_model, noise_model_dict)
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/tools/tools_select.py", line 42, in select_tool
+    create_ps.main()
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/create_ps.py", line 197, in main
+    generate_ps(configs["input_circuit"], 
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/create_ps.py", line 54, in generate_ps
+    for st in init_states+q_in:
+              ~~~~~~~~~~~^~~~~
+TypeError: can only concatenate list (not "NoneType") to list
+
+-------------------------------------------
+-------------------------------------------
+data/ps/swap_test.json --> data/qc/swap_test_mut_1.qasm
+[12-11 11:59:16;W] Error importing in API mode: ImportError("dlopen(/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/.venv/lib/python3.12/site-packages/_rinterface_cffi_api.abi3.so, 0x0002): Library not loaded: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.dylib\n  Referenced from: <86B86B1E-7DF6-31B4-B268-6E9052BD3C4C> /Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/.venv/lib/python3.12/site-packages/_rinterface_cffi_api.abi3.so\n  Reason: tried: '/Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.dylib' (no such file), '/Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.dylib' (no such file)")
+[12-11 11:59:16;W] Trying to import in ABI mode.
+Used seed: 55173
+[2026-12-11 11:59:17,872] [jmetal.core.algorithm] [DEBUG] Creating initial set of solutions...
+[2026-12-11 11:59:17,872] [jmetal.core.algorithm] [DEBUG] Evaluating solutions...
+[2026-12-11 11:59:18,131] [jmetal.core.algorithm] [DEBUG] Initializing progress...
+[2026-12-11 11:59:18,131] [jmetal.core.algorithm] [DEBUG] Running main loop until termination criteria is met
+[2026-12-11 11:59:18,131] [jmetal.core.algorithm] [DEBUG] Finished!
+
+-------------------------------------------
+-------------------------------------------
+data/ps/ent.json --> data/qc/ent_mut_1.qasm
+[12-11 11:59:21;W] Error importing in API mode: ImportError("dlopen(/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/.venv/lib/python3.12/site-packages/_rinterface_cffi_api.abi3.so, 0x0002): Library not loaded: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.dylib\n  Referenced from: <86B86B1E-7DF6-31B4-B268-6E9052BD3C4C> /Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/.venv/lib/python3.12/site-packages/_rinterface_cffi_api.abi3.so\n  Reason: tried: '/Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.dylib' (no such file), '/Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.dylib' (no such file)")
+[12-11 11:59:21;W] Trying to import in ABI mode.
+Traceback (most recent call last):
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/main.py", line 150, in <module>
+    start(args)
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/main.py", line 84, in start
+    run_tool(args, configs, env, backend)
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/main.py", line 45, in run_tool
+    psv.psv(configs, env, backend, noise_model)
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/psv.py", line 468, in psv
+    result = oracle_assessment(
+             ^^^^^^^^^^^^^^^^^^
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/psv.py", line 275, in oracle_assessment
+    results[stat] = sta(stat, ps["Prob"], in_state, shots, result["Prob"], threshold, meas_basis)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/statistical_methods/stat_select.py", line 20, in sta
+    truth_value = list(ps[in_state][meas_basis].keys())[0]
+                       ~~^^^^^^^^^^
+KeyError: './data/qc/init_state/init_st_qc_0'
+
+-------------------------------------------
+-------------------------------------------
+data/ps/ent.json --> data/qc/ent_mut_2.qasm
+[12-11 11:59:25;W] Error importing in API mode: ImportError("dlopen(/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/.venv/lib/python3.12/site-packages/_rinterface_cffi_api.abi3.so, 0x0002): Library not loaded: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.dylib\n  Referenced from: <86B86B1E-7DF6-31B4-B268-6E9052BD3C4C> /Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/.venv/lib/python3.12/site-packages/_rinterface_cffi_api.abi3.so\n  Reason: tried: '/Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.dylib' (no such file), '/Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.dylib' (no such file)")
+[12-11 11:59:25;W] Trying to import in ABI mode.
+Traceback (most recent call last):
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/main.py", line 150, in <module>
+    start(args)
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/main.py", line 84, in start
+    run_tool(args, configs, env, backend)
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/main.py", line 45, in run_tool
+    psv.psv(configs, env, backend, noise_model)
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/psv.py", line 468, in psv
+    result = oracle_assessment(
+             ^^^^^^^^^^^^^^^^^^
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/psv.py", line 275, in oracle_assessment
+    results[stat] = sta(stat, ps["Prob"], in_state, shots, result["Prob"], threshold, meas_basis)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/statistical_methods/stat_select.py", line 20, in sta
+    truth_value = list(ps[in_state][meas_basis].keys())[0]
+                       ~~^^^^^^^^^^
+KeyError: './data/qc/init_state/init_st_qc_0'
+
+-------------------------------------------
+-------------------------------------------
+data/ps/ent.json --> data/qc/ent.qasm
+[12-11 11:59:29;W] Error importing in API mode: ImportError("dlopen(/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/.venv/lib/python3.12/site-packages/_rinterface_cffi_api.abi3.so, 0x0002): Library not loaded: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.dylib\n  Referenced from: <86B86B1E-7DF6-31B4-B268-6E9052BD3C4C> /Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/.venv/lib/python3.12/site-packages/_rinterface_cffi_api.abi3.so\n  Reason: tried: '/Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.dylib' (no such file), '/Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.dylib' (no such file)")
+[12-11 11:59:29;W] Trying to import in ABI mode.
+Traceback (most recent call last):
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/main.py", line 150, in <module>
+    start(args)
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/main.py", line 84, in start
+    run_tool(args, configs, env, backend)
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/main.py", line 47, in run_tool
+    tools_select.select_tool(args, configs, env, backend, noise_model, noise_model_dict)
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/tools/tools_select.py", line 42, in select_tool
+    create_ps.main()
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/create_ps.py", line 197, in main
+    generate_ps(configs["input_circuit"], 
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/vegf/Desktop/git/Simula/EUROQHPC-1-Simula-FORK/create_ps.py", line 54, in generate_ps
+    for st in init_states+q_in:
+              ~~~~~~~~~~~^~~~~
+TypeError: can only concatenate list (not "NoneType") to list
+
+-------------------------------------------
+-------------------------------------------

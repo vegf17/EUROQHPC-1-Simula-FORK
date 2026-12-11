@@ -2,7 +2,7 @@
     "input_state": [
         "00"
     ],
-    "num_q_inputs": 2,
+    "num_q_inputs": 1,
     "measurements": [
         "Z"
     ],
@@ -17,7 +17,7 @@
     ],
     "save": true,
     "verbose": true,
-    "input_circuit": "./data/qc/ent.qasm",
+    "input_circuit": "data/qc/ent.qasm",
     "results_path": "./data/results/",
     "oracle_assessment": true,
     "oracle_assessment_settings": {
